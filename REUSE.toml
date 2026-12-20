@@ -106,6 +106,6 @@ SPDX-FileCopyrightText = "2026 Aman Gupta"
 SPDX-License-Identifier = "CC-BY-4.0"
 
 [[annotations]]
-path = ["model/requirements.txt"]
+path = ["model/requirements.txt", "model/pytest.ini"]
 SPDX-FileCopyrightText = "2026 Aman Gupta"
 SPDX-License-Identifier = "Apache-2.0"
