@@ -25,13 +25,13 @@ Status (2026-12-21): the engine `rtl/dw_gru_core.sv` and the wrapper `rtl/dw_gru
 | Pre-activation memories | SRAM M, `RM_IHPSG13_1P_64x64_c2_bm_bist`, engine only |
 | Registers | `WAKE_CFG`, `DELTA_TH`, `WINDOW`, `VAD_CFG`, `OFFSET`, `SCORE`, `RESULT`, `DELTA_CNT` (map in `doc/deltawake_architecture.md`) |
 
-Decision window: every frame goes into the ring buffer. After `VAD_CFG[19:16]` consecutive frames whose energy (sum of feature minus offset) is above `VAD_CFG[15:0]`, the engine is reset and fed up to 6 frames from before the trigger, then the live frames, `WINDOW[7:0]` frames in total. It then decides once, and `wake_o` pulses when the best class is in the `WAKE_CFG` mask with at least the set margin. The bus reaches the SRAMs only while the GRU is off. Reset defaults (trigger level 200, 3 frames, 6 pre-trigger frames) come from the stream evaluation in `model/scripts/eval_stream.py`.
+Decision window: every frame goes into the ring buffer. After `VAD_CFG[19:16]` consecutive frames whose energy (sum of feature minus offset) is more than `VAD_CFG[15:0]` above a tracked noise floor (or above zero in absolute mode, `VAD_CFG[20]` = 0), the engine is reset and fed up to 6 frames from before the trigger, then the live frames, `WINDOW[7:0]` frames in total. It then decides once, and `wake_o` pulses when the best class is in the `WAKE_CFG` mask with at least the set margin. The bus reaches the SRAMs only while the GRU is off. Reset defaults (floor mode, level 200, 2 frames, floor rise 4 a frame, 6 pre-trigger frames) come from the stream evaluation in `model/scripts/eval_stream.py`.
 
 ## Verification
 
 `testbenches/cocotb/unit/test_dw_gru_core.py` runs the engine with behavioural memories (one cycle of read latency, bit-mask writes, like the IHP macros) against `IntGru` and checks the hidden state after every frame, the 12 scores, the decision and the delta counts:
 
-- trained model (`runs/deltagru_v2/theta_0.1.pt`) on test-set clips from `testbenches/vectors/gru_trained.npz` (24 clips, two per class, made by `model/scripts/gen_gru_vectors.py`)
+- trained model (`runs/deltagru_v3/theta_0.1.pt`) on test-set clips from `testbenches/vectors/gru_trained.npz` (24 clips, two per class, made by `model/scripts/gen_gru_vectors.py`)
 - large random weights with zero thresholds, so the memories saturate
 - deltas exactly at the threshold, and tied logits
 
@@ -40,7 +40,7 @@ Decision window: every frame goes into the ring buffer. After `VAD_CFG[19:16]` c
 ../../scripts/in_container.sh make sim-rtl-cocotb          # 6 clips, GRU_CLIPS=24 for all
 ```
 
-`testbenches/cocotb/unit/test_dw_gru_top.py` runs `dw_gru_top` with the IHP SRAM behavioural models (`FUNCTIONAL`): register and SRAM access over the bus, then a full window on a stream of silence, a test clip and silence. The trigger frame, the pre-trigger frames, the scores, the decision, the delta counts and the wake pulse must match `IntGru` and a Python copy of the window rules.
+`testbenches/cocotb/unit/test_dw_gru_top.py` runs `dw_gru_top` with the IHP SRAM behavioural models (`FUNCTIONAL`): register and SRAM access over the bus, then a full window on a stream of background, a test clip and background, once with the absolute trigger and once with the reset values (noise-floor trigger). The trigger frame, the pre-trigger frames, the scores, the decision, the delta counts and the wake pulse must match `IntGru` and a Python copy of the window rules.
 
 ```sh
 cd testbenches/cocotb/unit && ../../../../../scripts/in_container.sh python3 test_dw_gru_top.py

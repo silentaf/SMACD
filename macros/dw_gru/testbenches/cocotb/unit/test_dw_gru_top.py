@@ -34,12 +34,13 @@ def load_trained():
     return m, v["features"], v["labels"]
 
 
-def window_rules(frames, offset, level, need, pre, length):
-    """Python copy of the controller: returns the frames the engine sees, or None."""
-    cnt = 0
+def window_rules(frames, offset, level, need, pre, length, floor_mode=True, rise=4):
+    """Python copy of the controller: returns the frames the engine sees and the trigger frame."""
+    cnt, floor = 0, None
     for f, feat in enumerate(frames):
         e = int(np.sum(feat.astype(np.int64) - offset))
-        if e > level:
+        floor = e + rise if floor is None else (e if e < floor else floor + rise)
+        if (e - floor if floor_mode else e) > level:
             cnt += 1
             if cnt >= need:
                 start = f - min(pre, f, 8)
@@ -109,7 +110,7 @@ async def test_bus_and_sram(dut):
     bus = await setup(dut)
     assert await bus.read(0x0005) == 3 | (12 << 8)
     assert await bus.read(0x0006) == 62 | (6 << 8)
-    assert await bus.read(0x0009) == 200 | (3 << 16)
+    assert await bus.read(0x0009) == 200 | (2 << 16) | (1 << 20) | (4 << 21)
     await bus.write(0x0006, 50 | (9 << 8))                   # pre is clamped to 6
     assert await bus.read(0x0006) == 50 | (6 << 8)
     rng = np.random.default_rng(3)
@@ -124,19 +125,22 @@ async def test_bus_and_sram(dut):
     assert await bus.read(0x2000) != 0x12345678
 
 
-@cocotb.test()
-async def test_decision_window(dut):
+async def run_window(dut, cfg, background):
+    """Feed silence, a test clip and silence, then check the window against the Python rules.
+    cfg: None keeps the reset values, else (floor_mode, level, need, pre, length, rise)."""
     m, feats, labels = load_trained()
     bus = await setup(dut)
     await load_model(bus, m)
     clip = int(os.getenv("GRU_CLIP", "3"))
-    level, need, pre, length = 0, 2, 4, 62
-    await bus.write(0x0009, level | (need << 16))
-    await bus.write(0x0006, length | (pre << 8))
+    if cfg is None:
+        floor_mode, level, need, pre, length, rise = True, 200, 2, 6, 62, 4
+    else:
+        floor_mode, level, need, pre, length, rise = cfg
+        await bus.write(0x0009, level | (need << 16) | (int(floor_mode) << 20) | (rise << 21))
+        await bus.write(0x0006, length | (pre << 8))
     await bus.write(0x0004, 0x3FF)                           # wake on the 10 keywords, margin 0
-    silence = np.tile(np.asarray(m.offset, dtype=np.uint8), (8, 1))
-    stream = np.concatenate([silence, feats[clip]] + [silence] * 8)
-    seen, trig = window_rules(stream, m.offset, level, need, pre, length)
+    stream = np.concatenate([background(8), feats[clip], background(70)])
+    seen, trig = window_rules(stream, m.offset, level, need, pre, length, floor_mode, rise)
     assert seen is not None
     st = m.init_state(1)
     for t in range(len(seen)):
@@ -157,9 +161,25 @@ async def test_decision_window(dut):
                 wakes.append(1)
 
     cocotb.start_soon(watch())
+    frame = [0]
+    windows = []
+
+    async def watch_busy():
+        prev = 0
+        while True:
+            await RisingEdge(dut.clk_i)
+            await ReadOnly()
+            b = int(dut.busy_o.value)
+            if b != prev:
+                windows.append((b, frame[0]))
+                dut._log.info(f"busy {b} at stream frame {frame[0]}")
+            prev = b
+
+    cocotb.start_soon(watch_busy())
     dut.en_i.value = 1
     await ClockCycles(dut.clk_i, 4)
-    for feat in stream:
+    for f, feat in enumerate(stream):
+        frame[0] = f
         dut.feat_i.value = sum(int(v) << (8 * k) for k, v in enumerate(feat))
         dut.feat_valid_i.value = 1
         await RisingEdge(dut.clk_i)
@@ -170,6 +190,7 @@ async def test_decision_window(dut):
         if not int(dut.busy_o.value):
             break
     assert not int(dut.busy_o.value), "window did not finish"
+    assert windows[:2] == [(1, trig), (0, windows[1][1])] and len(windows) == 2, f"windows {windows}"
     score = []
     for wd in range(6):
         v = await bus.read(0x0050 + wd)
@@ -180,6 +201,23 @@ async def test_decision_window(dut):
     cnt = await bus.read(0x0057)
     assert (cnt & 0xFFFF, cnt >> 16) == (st["nz_x"], st["nz_h"])
     assert len(wakes) == int(exp_wake), wakes
+
+
+@cocotb.test()
+async def test_window_absolute(dut):
+    """Absolute trigger (energy above 0) on flat silence."""
+    off = np.asarray(load_trained()[0].offset, dtype=np.uint8)
+    await run_window(dut, (False, 0, 2, 4, 62, 0), lambda n: np.tile(off, (n, 1)))
+
+
+@cocotb.test()
+async def test_window_floor_defaults(dut):
+    """Reset values: noise-floor trigger on a background at the level of the clip's first frames
+    (the quiet part of the recording), fluctuating by up to 6 per channel."""
+    _, feats, _ = load_trained()
+    base = feats[int(os.getenv("GRU_CLIP", "3"))][:4].astype(np.int64).mean(axis=0).round().astype(np.int64)
+    rng = np.random.default_rng(5)
+    await run_window(dut, None, lambda n: np.clip(base + rng.integers(-6, 7, (n, 16)), 0, 255).astype(np.uint8))
 
 
 def main():

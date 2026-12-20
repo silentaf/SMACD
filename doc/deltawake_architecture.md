@@ -18,7 +18,7 @@ DeltaWake is an always-on keyword-spotting chip in IHP SG13G2. A PDM MEMS microp
 - Input: feature minus a per-channel integer offset, used as Q2.5 (a shift of 5, lossless)
 - Weights and biases: 8-bit Q1.6. Hidden state: 8-bit Q0.7. Pre-activation memories M_r, M_z, M_nx, M_nh: 16-bit Q5.10
 - Activations: hard-sigmoid `clamp(x/4 + 1/2, 0, 1)` and hard-tanh `clamp(x, -1, 1)`
-- Delta threshold 0.1 for inputs and hidden state: 91.8% test accuracy (12 classes) with 25% of the dense multiply-accumulates, against 92.5% for the floating-point GRU
+- Delta threshold 0.1 for inputs and hidden state: 91.8% test accuracy (12 classes) in fake quantization with 25% of the dense multiply-accumulates, against 92.5% for the floating-point GRU. The bit-exact integer model after noise training (v3) reaches 92.0% with 24%, results in `model/README.md`
 - Per frame at 25% density: about 3.8k GRU plus 0.8k output-layer multiply-accumulates in 16 ms (16384 clock cycles at 1.024 MHz), so one 8x8 multiplier is enough with 4 MACs per 32-bit SRAM word
 
 ## Clocking
@@ -82,7 +82,7 @@ All registers and memories are 32-bit words addressed by a 16-bit word address. 
 | 0x0004 | `WAKE_CFG` | RW | [11:0] target class mask, [31:16] minimum logit margin over the next class (Q.13) |
 | 0x0005 | `DELTA_TH` | RW | [7:0] input threshold TX (reset 3), [15:8] hidden threshold TH (reset 12) |
 | 0x0006 | `WINDOW` | RW | [7:0] frames per decision window (reset 62), [11:8] frames kept from before the trigger, at most 6 (reset 6) |
-| 0x0009 | `VAD_CFG` | RW | [15:0] trigger level for the sum of the 16 features minus `OFFSET` sum, [19:16] frames above level to trigger (reset level 200, 3 frames, from `model/scripts/eval_stream.py`) |
+| 0x0009 | `VAD_CFG` | RW | [15:0] trigger level for the frame energy e (sum of the 16 features minus the `OFFSET` sum), [19:16] frames above level to trigger, [20] 1: level relative to the tracked noise floor, 0: absolute, [23:21] floor rise per frame. Reset: level 200, 2 frames, floor mode, rise 4 (from `model/scripts/eval_stream.py`) |
 | 0x0007 | `DBG_SEL` | RW | [3:0] debug bus source |
 | 0x0008 | `PCM_IN` | W | [15:0] one PCM sample in test mode |
 | 0x0010 to 0x002F | `COEF[c]` | RW | 2 words per channel: {a1, b}, {0, a2}, Q2.14 |
@@ -97,7 +97,7 @@ All registers and memories are 32-bit words addressed by a 16-bit word address. 
 
 Reset values of `COEF` and `OFFSET` are the defaults of the golden model, so the front end works without any SPI write.
 
-Decision window: the front end runs all the time and keeps the last 8 frames in a 128-byte ring buffer. The GRU is off in silence. When the summed log energy stays above `VAD_CFG` for the set number of frames, the GRU is reset, fed the `WINDOW[11:8]` buffered frames, then the live frames, up to `WINDOW[7:0]` frames in total (about 1 s). It decides once at the end and goes back to sleep. Each frame is processed once, so the cycle budget per frame is the same as for a free-running GRU, and silence costs no GRU work at all. This matches the training setup (1 s clips with time-shift augmentation). Measured on continuous audio in `doc/known-gaps.md`.
+Decision window: the front end runs all the time and keeps the last 8 frames in a 128-byte ring buffer. The GRU is off in silence. When the summed log energy stays above `VAD_CFG` for the set number of frames (by default measured from a noise floor that drops at once to a quieter frame and rises 4 units a frame), the GRU is reset, fed the `WINDOW[11:8]` buffered frames, then the live frames, up to `WINDOW[7:0]` frames in total (about 1 s). It decides once at the end and goes back to sleep. Each frame is processed once, so the cycle budget per frame is the same as for a free-running GRU, and silence costs no GRU work at all. This matches the training setup (1 s clips with time-shift augmentation). Measured on continuous audio in `doc/known-gaps.md`.
 
 ## Targets
 

@@ -9,8 +9,10 @@
 // ignored and reads return 0 while it is on.
 //
 // Decision window (doc/deltawake_architecture.md): while en_i is high, every frame is stored in the
-// ring buffer and its energy sum(feat - offset) is compared with VAD_CFG. After VAD_CFG[19:16]
-// consecutive frames above the level, the engine is reset and fed WINDOW[11:8] frames (at most 6, so
+// ring buffer and its energy e = sum(feat - offset) is compared with VAD_CFG. In floor mode
+// (VAD_CFG[20], the default) the comparison is e - floor > level, where the noise floor falls to e at
+// once when e is lower and otherwise rises by VAD_CFG[23:21] a frame. In absolute mode it is
+// e > level. After VAD_CFG[19:16] consecutive frames above the level, the engine is reset and fed WINDOW[11:8] frames (at most 6, so
 // the 8-slot ring never wraps onto unread frames) from before
 // the trigger frame, the trigger frame and the frames after it, WINDOW[7:0] frames in total. Then it
 // decides once: wake_o pulses when the best class is in WAKE_CFG[11:0] and its margin over the next
@@ -54,6 +56,8 @@ module dw_gru_top (
   logic [3:0]   win_pre_q;
   logic [15:0]  vad_level_q;
   logic [3:0]   vad_need_q;
+  logic         vad_floor_q;          // 1: level is relative to the tracked noise floor
+  logic [2:0]   vad_rise_q;           // floor rise per frame
   logic [127:0] offset_q;
 
   // ---------------------------------------------------------------- engine
@@ -114,7 +118,28 @@ module dw_gru_top (
     for (int c = 0; c < 16; c++)
       energy += 16'(signed'({1'b0, feat_i[8*c +: 8]})) - 16'(signed'({1'b0, offset_q[8*c +: 8]}));
   end
-  wire vad_hit = (energy > signed'(vad_level_q));
+  // noise floor, updated every frame while the GRU is on (model/scripts/eval_stream.py, trigger())
+  logic signed [15:0] floor_q;
+  logic               floor_ok_q;     // floor_q holds a value
+  logic signed [15:0] floor_new;
+  always_comb begin
+    if (!floor_ok_q || energy >= floor_q) floor_new = (floor_ok_q ? floor_q : energy) + 16'(vad_rise_q);
+    else                                  floor_new = energy;
+  end
+  wire signed [16:0] above = vad_floor_q ? 17'(energy) - 17'(floor_new) : 17'(energy);
+  wire vad_hit = (above > signed'(17'(vad_level_q)));
+
+  always_ff @(posedge clk_i or negedge rst_ni) begin
+    if (!rst_ni) begin
+      floor_q    <= '0;
+      floor_ok_q <= 1'b0;
+    end else if (!en_i) begin
+      floor_ok_q <= 1'b0;
+    end else if (feat_valid_i) begin
+      floor_q    <= floor_new;
+      floor_ok_q <= 1'b1;
+    end
+  end
 
   // engine inputs: x = sat8(feature - offset)
   always_comb begin
@@ -320,8 +345,10 @@ module dw_gru_top (
       th_q          <= 8'd12;
       win_len_q     <= 8'd62;
       win_pre_q     <= 4'd6;
-      vad_level_q   <= 16'd200;      // defaults from model/scripts/eval_stream.py, quiet room
-      vad_need_q    <= 4'd3;
+      vad_level_q   <= 16'd200;      // defaults from model/scripts/eval_stream.py
+      vad_need_q    <= 4'd2;
+      vad_floor_q   <= 1'b1;
+      vad_rise_q    <= 3'd4;
       offset_q      <= '0;
       rsel_q        <= '0;
       reg_rdata_q   <= '0;
@@ -331,7 +358,12 @@ module dw_gru_top (
           16'h0004: begin wake_mask_q <= bus_wdata_i[11:0]; wake_margin_q <= bus_wdata_i[31:16]; end
           16'h0005: begin tx_q <= bus_wdata_i[7:0]; th_q <= bus_wdata_i[15:8]; end
           16'h0006: begin win_len_q <= bus_wdata_i[7:0]; win_pre_q <= (bus_wdata_i[11:8] > 4'd6) ? 4'd6 : bus_wdata_i[11:8]; end
-          16'h0009: begin vad_level_q <= bus_wdata_i[15:0]; vad_need_q <= bus_wdata_i[19:16]; end
+          16'h0009: begin
+            vad_level_q <= bus_wdata_i[15:0];
+            vad_need_q  <= bus_wdata_i[19:16];
+            vad_floor_q <= bus_wdata_i[20];
+            vad_rise_q  <= bus_wdata_i[23:21];
+          end
           default: if (in_offset) offset_q[32*bus_addr_i[1:0] +: 32] <= bus_wdata_i;
         endcase
       end
@@ -342,7 +374,7 @@ module dw_gru_top (
           16'h0004: reg_rdata_q <= {wake_margin_q, 4'd0, wake_mask_q};
           16'h0005: reg_rdata_q <= {16'd0, th_q, tx_q};
           16'h0006: reg_rdata_q <= {20'd0, win_pre_q, win_len_q};
-          16'h0009: reg_rdata_q <= {12'd0, vad_need_q, vad_level_q};
+          16'h0009: reg_rdata_q <= {8'd0, vad_rise_q, vad_floor_q, vad_need_q, vad_level_q};
           16'h0056: reg_rdata_q <= {margin, 12'd0, best};
           16'h0057: reg_rdata_q <= {nz_h, nz_x};
           default: begin

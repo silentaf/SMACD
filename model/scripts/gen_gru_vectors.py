@@ -5,7 +5,7 @@
 # The output holds no expected values: the testbench runs dwmodel.gru_int itself (numpy only, no
 # PyTorch in the tool container), so the vectors cannot go stale against the model.
 #
-# Usage: python scripts/gen_gru_vectors.py --features <npz> --ckpt runs/deltagru_v2/theta_0.1.pt \
+# Usage: python scripts/gen_gru_vectors.py --features <npz> --ckpt runs/deltagru_v3/theta_0.1.pt \
 #            --out ../macros/dw_gru/testbenches/vectors/gru_trained.npz [--clips 24]
 
 from __future__ import annotations

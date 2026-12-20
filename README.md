@@ -13,7 +13,7 @@ Every block has a bit-exact Python golden model in [`model/dwmodel`](model/dwmod
 | Part | State | Evidence |
 |---|---|---|
 | Golden model | done | 20 pytest tests, CI on every push |
-| Keyword model | done | Google Speech Commands v2, 12 classes, on the chip's own features: floating-point GRU 92.5 %, bit-exact integer delta-GRU 91.5 % with 25 % of the dense multiply-accumulates |
+| Keyword model | done | Google Speech Commands v2, 12 classes, on the chip's own features: floating-point GRU 92.5 %, bit-exact integer delta-GRU 92.0 % with 24 % of the dense multiply-accumulates (noise-trained v3). On simulated continuous audio with the chip's trigger: 88.8 % of keywords in a quiet room, 79.9 % at 10 dB SNR, no wakes from noise alone (`model/README.md`) |
 | Tier 0 RTL: PDM, CIC, filterbank, features, SPI, registers | done | cocotb bit-exact against the golden model (8 unit and 3 system tests), Verilator lint clean |
 | Tier 0 macro `dw_frontend` | hardened | see [macros/dw_frontend/README.md](macros/dw_frontend/README.md) |
 | Tier 0 chip: pad ring, core, `mic_clk` gate | integrated, sign-off run pending | chip cocotb through the pads, 3 of 3 |
