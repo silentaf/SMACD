@@ -79,14 +79,14 @@ LOGO_IMG="${IMG_DIR}/deltawake_logo_mono.png"
 #   die_margin_left   = CORE_LLX + LOGO_CORE_MARGIN_LEFT
 #   die_margin_bottom = CORE_LLY + LOGO_CORE_MARGIN_BOTTOM
 #
-# For this chip (die = 1600 x 1600 µm, core LL = (365,365) µm,
+# For this chip (die = 2000 x 2000 µm, core LL = (365,365) µm,
 # logo core-relative margins = (35,165) µm):
 #
 #   die margins = (LOGO_MARGIN_LEFT, LOGO_MARGIN_BOTTOM) = (400,530) µm
-#   max img_width  = (1600 - 2*400) / 2 = 400 px → 800 µm on-chip
-#   max img_height = (1600 - 2*530) / 2 = 270 px → 540 µm on-chip
+#   max img_width  = (2000 - 2*400) / 2 = 600 px → 1200 µm on-chip
+#   max img_height = (2000 - 2*530) / 2 = 470 px →  940 µm on-chip
 #
-# Current image (deltawake_logo_mono.png): 400x270 px → 800x540 µm on-chip
+# Current image (deltawake_logo_mono.png, from flow/logo/make_logo.py): 600x470 px → 1200x940 µm
 #   placed symmetrically with die margins (left,right,bottom,top)
 #   = (400,400,530,530) µm
 # ─────────────────────────────────────────────────────────────────────────────

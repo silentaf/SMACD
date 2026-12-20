@@ -28,7 +28,6 @@ The three are cross-linked and are written against the design files, not the oth
 | [ihp-sg13g2-Open-PDK/sg13g2_os_process_spec.pdf](ihp-sg13g2-Open-PDK/sg13g2_os_process_spec.pdf) | The IHP process specification. |
 | [ihp-sg13g2-Open-PDK/sg13g2_os_layout_cheatsheet.xlsx](ihp-sg13g2-Open-PDK/sg13g2_os_layout_cheatsheet.xlsx) | One sheet of formulas for wire resistance, parasitic capacitance and DC current limits. Read the caveats below before using it. |
 | [ihp-sg13g2-Open-PDK/sg13g2_ngspice_mc_mm_guide.md](ihp-sg13g2-Open-PDK/sg13g2_ngspice_mc_mm_guide.md) | How the ngspice model files fit together, what `mm_ok` and `num_sigmas` do, and which corner, Monte Carlo and mismatch runs are possible per device family. |
-| [sizing/](sizing/) | gm/ID techsweep plot overviews for the LV and HV MOS devices, the data behind the sizing notebooks in [macros/inverter/scripts/sizing/](../macros/inverter/scripts/sizing/). |
 
 ## Provenance and caveats
 

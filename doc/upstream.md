@@ -1,5 +1,7 @@
 # Upstream contributions
 
+The template's example macros (`counter`, `inverter`) and the JKU logo IPs named below were later removed from this repository. Items 1 and 2 and the regression result were measured on a clean clone of the template at commit `789d094`, which still has them.
+
 Bugs we report or fix in the open-source tools and PDK, with links to the issues and pull requests.
 
 ## 1. Magic DRC targets refused by IIC-OSIC-TOOLS 2026.12

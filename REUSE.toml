@@ -22,9 +22,9 @@ SPDX-FileCopyrightText = "2026 Simon Dorrer and Harald Pretl"
 SPDX-License-Identifier = "Apache-2.0 WITH SHL-2.1"
 
 [[annotations]]
-path = "flow/logo/**"
-SPDX-FileCopyrightText = "2026 Simon Dorrer and Harald Pretl"
-SPDX-License-Identifier = "Apache-2.0 WITH SHL-2.1"
+path = "flow/logo/*.png"
+SPDX-FileCopyrightText = "2026 Aman Gupta"
+SPDX-License-Identifier = "CC-BY-4.0"
 
 [[annotations]]
 path = ["ip/*/README.md", "ip/*/final/**", "ip/*/logo/**", "ip/*/verification/**"]
