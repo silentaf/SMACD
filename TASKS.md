@@ -25,9 +25,9 @@ Status keys: `[x]` done, `[~]` in progress, `[ ]` open.
 
 ## M2: Tier 0 RTL, 4 to 10 Jan
 
-- [ ] T10 PDM receiver and CIC decimator, cocotb tests bit-exact against the golden model (B)
-- [ ] T11 Time-shared IIR bank, log energy and framing, tests (B)
-- [ ] T12 SPI slave, register file, interrupt, Tier 0 top level, tests (B)
+- [x] T10 PDM receiver and CIC decimator, cocotb tests bit-exact against the golden model (B). `macros/dw_frontend/rtl/dw_cic.sv`, 3 of 3 tests, about 0.026 mm².
+- [x] T11 Time-shared IIR bank, log energy and framing, tests (B). `dw_feat.sv`, bit-exact on every filter output and feature, 2 of 2 tests, about 0.18 mm².
+- [ ] T12 SPI slave, register file, interrupt, Tier 0 top level, tests (B). `dw_frontend` macro created from `counter`; its top level and other files still hold the counter design.
 - [ ] T13 SymbiYosys checks on the SPI slave and register file (B)
 - [ ] T14 Tier 0 on the PYNQ-Z2 with a real PDM mic, compare features with the golden model (A). Two builds: DUT alone with openXC7 (open flow, also targets the Zybo Z7), and the test harness with Vivado, where the Zynq ARM running PYNQ Python is the SPI host and loads weights. Audio replay path: codec line-in, I2S, a sigma-delta modulator in the PL, the DUT PDM input.
 
