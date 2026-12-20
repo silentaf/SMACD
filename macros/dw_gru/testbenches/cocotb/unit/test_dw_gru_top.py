@@ -108,7 +108,8 @@ async def load_model(bus, m):
 async def test_bus_and_sram(dut):
     bus = await setup(dut)
     assert await bus.read(0x0005) == 3 | (12 << 8)
-    assert await bus.read(0x0006) == 62 | (4 << 8)
+    assert await bus.read(0x0006) == 62 | (6 << 8)
+    assert await bus.read(0x0009) == 200 | (3 << 16)
     await bus.write(0x0006, 50 | (9 << 8))                   # pre is clamped to 6
     assert await bus.read(0x0006) == 50 | (6 << 8)
     rng = np.random.default_rng(3)
@@ -131,6 +132,7 @@ async def test_decision_window(dut):
     clip = int(os.getenv("GRU_CLIP", "3"))
     level, need, pre, length = 0, 2, 4, 62
     await bus.write(0x0009, level | (need << 16))
+    await bus.write(0x0006, length | (pre << 8))
     await bus.write(0x0004, 0x3FF)                           # wake on the 10 keywords, margin 0
     silence = np.tile(np.asarray(m.offset, dtype=np.uint8), (8, 1))
     stream = np.concatenate([silence, feats[clip]] + [silence] * 8)

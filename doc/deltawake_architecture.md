@@ -81,8 +81,8 @@ All registers and memories are 32-bit words addressed by a 16-bit word address. 
 | 0x0003 | `IRQ` | RW | [1:0] enable (new features, wake), [17:16] pending, write 1 to clear |
 | 0x0004 | `WAKE_CFG` | RW | [11:0] target class mask, [31:16] minimum logit margin over the next class (Q.13) |
 | 0x0005 | `DELTA_TH` | RW | [7:0] input threshold TX (reset 3), [15:8] hidden threshold TH (reset 12) |
-| 0x0006 | `WINDOW` | RW | [7:0] frames per decision window (reset 62), [11:8] frames kept from before the trigger (reset 4) |
-| 0x0009 | `VAD_CFG` | RW | [15:0] trigger level for the sum of the 16 features minus `OFFSET` sum, [19:16] frames above level to trigger (reset 2) |
+| 0x0006 | `WINDOW` | RW | [7:0] frames per decision window (reset 62), [11:8] frames kept from before the trigger, at most 6 (reset 6) |
+| 0x0009 | `VAD_CFG` | RW | [15:0] trigger level for the sum of the 16 features minus `OFFSET` sum, [19:16] frames above level to trigger (reset level 200, 3 frames, from `model/scripts/eval_stream.py`) |
 | 0x0007 | `DBG_SEL` | RW | [3:0] debug bus source |
 | 0x0008 | `PCM_IN` | W | [15:0] one PCM sample in test mode |
 | 0x0010 to 0x002F | `COEF[c]` | RW | 2 words per channel: {a1, b}, {0, a2}, Q2.14 |
@@ -90,13 +90,14 @@ All registers and memories are 32-bit words addressed by a 16-bit word address. 
 | 0x0040 to 0x0043 | `FEAT` | R | latest 16 features, 4 per word |
 | 0x0050 to 0x0055 | `SCORE` | R | 12 logits, 2 per word, int16 after saturation |
 | 0x0056 | `RESULT` | R | [3:0] best class, [31:16] margin over the next class |
+| 0x0057 | `DELTA_CNT` | R | [15:0] input deltas, [31:16] hidden deltas sent in the last window |
 | 0x1000 to 0x17FF | SRAM A | RW | weights, see memory plan |
 | 0x1800 to 0x1FFF | SRAM B | RW | weights |
 | 0x2000 to 0x20FF | SRAM C | RW | biases and output layer |
 
 Reset values of `COEF` and `OFFSET` are the defaults of the golden model, so the front end works without any SPI write.
 
-Decision window: the front end runs all the time and keeps the last 8 frames in a 128-byte ring buffer. The GRU is off in silence. When the summed log energy stays above `VAD_CFG` for the set number of frames, the GRU is reset, fed the `WINDOW[11:8]` buffered frames, then the live frames, up to `WINDOW[7:0]` frames in total (about 1 s). It decides once at the end and goes back to sleep. Each frame is processed once, so the cycle budget per frame is the same as for a free-running GRU, and silence costs no GRU work at all. This matches the training setup (1 s clips with time-shift augmentation). TASKS T07 must confirm the accuracy with simulated triggers on the test set.
+Decision window: the front end runs all the time and keeps the last 8 frames in a 128-byte ring buffer. The GRU is off in silence. When the summed log energy stays above `VAD_CFG` for the set number of frames, the GRU is reset, fed the `WINDOW[11:8]` buffered frames, then the live frames, up to `WINDOW[7:0]` frames in total (about 1 s). It decides once at the end and goes back to sleep. Each frame is processed once, so the cycle budget per frame is the same as for a free-running GRU, and silence costs no GRU work at all. This matches the training setup (1 s clips with time-shift augmentation). Measured on continuous audio in `doc/known-gaps.md`.
 
 ## Targets
 

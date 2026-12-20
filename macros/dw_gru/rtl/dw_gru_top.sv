@@ -319,9 +319,9 @@ module dw_gru_top (
       tx_q          <= 8'd3;
       th_q          <= 8'd12;
       win_len_q     <= 8'd62;
-      win_pre_q     <= 4'd4;
-      vad_level_q   <= 16'd64;
-      vad_need_q    <= 4'd2;
+      win_pre_q     <= 4'd6;
+      vad_level_q   <= 16'd200;      // defaults from model/scripts/eval_stream.py, quiet room
+      vad_need_q    <= 4'd3;
       offset_q      <= '0;
       rsel_q        <= '0;
       reg_rdata_q   <= '0;
