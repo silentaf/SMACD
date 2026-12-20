@@ -67,39 +67,73 @@ class IntGru:
     def hidden(self):
         return self.w_hh.shape[1]
 
+    def init_state(self, batch: int = 1) -> dict:
+        """Utterance reset: xr = h = hr = 0, memories from the biases."""
+        hd, n_in = self.hidden, self.w_ih.shape[1]
+        bias = (self.b_ih + self.b_hh) << 4
+        return {
+            "xr": np.zeros((batch, n_in), dtype=np.int64),
+            "h": np.zeros((batch, hd), dtype=np.int64),
+            "hr": np.zeros((batch, hd), dtype=np.int64),
+            "m_rz": np.broadcast_to(bias[: 2 * hd], (batch, 2 * hd)).copy(),
+            "m_nx": np.broadcast_to(self.b_ih[2 * hd :] << 4, (batch, hd)).copy(),
+            "m_nh": np.broadcast_to(self.b_hh[2 * hd :] << 4, (batch, hd)).copy(),
+            "nz_x": 0,
+            "nz_h": 0,
+        }
+
+    def x_from_features(self, feats) -> np.ndarray:
+        """Chip features (uint8) to GRU inputs: feature minus offset, saturated to int8."""
+        return np.clip(np.asarray(feats, dtype=np.int64) - self.offset, -128, 127)
+
+    def step(self, st: dict, x: np.ndarray) -> dict:
+        """One frame. x: (B, I) GRU inputs from x_from_features. Updates st in place and returns it."""
+        hd = self.hidden
+        dx = x - st["xr"]
+        dx = np.where(np.abs(dx) > self.tx, dx, 0)
+        st["xr"] = st["xr"] + dx
+        dh = st["h"] - st["hr"]
+        dh = np.where(np.abs(dh) > self.th, dh, 0)
+        st["hr"] = st["hr"] + dh
+        st["nz_x"] += int(np.count_nonzero(dx))
+        st["nz_h"] += int(np.count_nonzero(dh))
+        gx = 4 * (dx @ self.w_ih.T)                                          # (B, 3H), Q.13
+        gh = dh @ self.w_hh.T                                                # (B, 3H), Q.13
+        st["m_rz"] = np.clip(st["m_rz"] + rnd(gx[:, : 2 * hd] + gh[:, : 2 * hd], 3), -32768, 32767)
+        st["m_nx"] = np.clip(st["m_nx"] + rnd(gx[:, 2 * hd :], 3), -32768, 32767)
+        st["m_nh"] = np.clip(st["m_nh"] + rnd(gh[:, 2 * hd :], 3), -32768, 32767)
+        r = np.clip(st["m_rz"][:, :hd] + 2048, 0, 4096)
+        z = np.clip(st["m_rz"][:, hd:] + 2048, 0, 4096)
+        n = np.clip(rnd((st["m_nx"] << 12) + r * st["m_nh"], 12), -1024, 1024)
+        st["h"] = np.clip(rnd((n << 12) + z * ((st["h"] << 3) - n), 15), -128, 127)
+        return st
+
+    def logits(self, h: np.ndarray) -> np.ndarray:
+        """Output layer, Q.13."""
+        return h @ self.w_fc.T + (self.b_fc << 7)
+
     def run(self, feats: np.ndarray, return_stats: bool = False):
         """feats: (B, T, I) uint8 chip features. Returns int logits (B, C), Q.13."""
         f = np.asarray(feats, dtype=np.int64)
         b, t_len, n_in = f.shape
-        hd = self.hidden
-        x_all = np.clip(f - self.offset, -128, 127)
-        xr = np.zeros((b, n_in), dtype=np.int64)
-        h = np.zeros((b, hd), dtype=np.int64)
-        hr = np.zeros_like(h)
-        bias = (self.b_ih + self.b_hh) << 4
-        m_rz = np.broadcast_to(bias[: 2 * hd], (b, 2 * hd)).copy()
-        m_nx = np.broadcast_to(self.b_ih[2 * hd :] << 4, (b, hd)).copy()
-        m_nh = np.broadcast_to(self.b_hh[2 * hd :] << 4, (b, hd)).copy()
-        nz_x = nz_h = 0
+        x_all = self.x_from_features(f)
+        st = self.init_state(b)
         for t in range(t_len):
-            dx = x_all[:, t] - xr
-            dx = np.where(np.abs(dx) > self.tx, dx, 0)
-            xr = xr + dx
-            dh = h - hr
-            dh = np.where(np.abs(dh) > self.th, dh, 0)
-            hr = hr + dh
-            nz_x += np.count_nonzero(dx)
-            nz_h += np.count_nonzero(dh)
-            gx = 4 * (dx @ self.w_ih.T)                                      # (B, 3H), Q.13
-            gh = dh @ self.w_hh.T                                            # (B, 3H), Q.13
-            m_rz = np.clip(m_rz + rnd(gx[:, : 2 * hd] + gh[:, : 2 * hd], 3), -32768, 32767)
-            m_nx = np.clip(m_nx + rnd(gx[:, 2 * hd :], 3), -32768, 32767)
-            m_nh = np.clip(m_nh + rnd(gh[:, 2 * hd :], 3), -32768, 32767)
-            r = np.clip(m_rz[:, :hd] + 2048, 0, 4096)
-            z = np.clip(m_rz[:, hd:] + 2048, 0, 4096)
-            n = np.clip(rnd((m_nx << 12) + r * m_nh, 12), -1024, 1024)
-            h = np.clip(rnd((n << 12) + z * ((h << 3) - n), 15), -128, 127)
-        logits = h @ self.w_fc.T + (self.b_fc << 7)
+            self.step(st, x_all[:, t])
+        logits = self.logits(st["h"])
         if return_stats:
-            return logits, {"density_x": nz_x / (b * t_len * n_in), "density_h": nz_h / (b * t_len * hd)}
+            return logits, {"density_x": st["nz_x"] / (b * t_len * n_in),
+                            "density_h": st["nz_h"] / (b * t_len * self.hidden)}
         return logits
+
+
+def decide(logits) -> tuple[int, int]:
+    """Chip decision for one utterance: (best class, margin over the next class).
+
+    The best class is the first index of the maximum, as np.argmax. The margin is
+    logits[best] minus the largest other logit, 0 on a tie, saturated to 16 bits.
+    """
+    v = np.asarray(logits, dtype=np.int64).reshape(-1)
+    best = int(np.argmax(v))
+    other = np.delete(v, best)
+    return best, int(min(v[best] - other.max(), 0xFFFF))

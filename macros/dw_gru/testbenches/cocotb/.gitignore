@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Aman Gupta
+# SPDX-License-Identifier: Apache-2.0
+
+# cocotb build and result files, here and in unit/
+sim_build/
+results.xml
+__pycache__/

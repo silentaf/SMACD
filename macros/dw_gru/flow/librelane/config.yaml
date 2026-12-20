@@ -1,0 +1,107 @@
+﻿# SPDX-FileCopyrightText: 2026 Simon Dorrer and Harald Pretl
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+
+meta:
+  version: 3
+  flow: Classic
+  substituting_steps:
+
+    # Magic reports some overlaps which can be ignored
+    Checker.IllegalOverlap: null
+
+    "+OpenROAD.DetailedRouting": "Odb.InsertECOBuffers"
+    "+Odb.InsertECOBuffers": "OpenROAD.DetailedRouting"
+
+INSERT_ECO_BUFFERS:
+  # === East Pads ===
+  # buffer: sg13g2_buf_4
+  # === END OF ECO_BUFFERS ===
+    
+DESIGN_NAME: dw_gru_core
+VERILOG_FILES: ["dir::../../rtl/constants.sv",
+"dir::../../rtl/dw_gru_core.sv"]
+VERILOG_INCLUDE_DIRS: ["dir::../../rtl"]
+
+# Enable plugin for better SystemVerilog support
+# USE_SLANG: True
+
+# Slightly smaller file sizes
+# PRIMARY_GDSII_STREAMOUT_TOOL: klayout
+
+# Layout / Floorplan Rules
+# About 0.29 mm² of standard cells after synthesis: 800 x 800 µm gives about 45% utilization
+DIE_AREA: [0, 0, 800, 800]
+PL_TARGET_DENSITY_PCT: 55
+GRT_ALLOW_CONGESTION: true
+RUN_MAGIC_DRC: true
+RUN_CTS: true
+
+# Valid values are AREA 0-3 and DELAY 0-4, LibreLane defaults to AREA 0
+# DELAY favours speed, AREA favours cell area
+# AREA 3 and DELAY 4 always add buffering and gate sizing, so AREA 3 can be larger than AREA 0
+SYNTH_STRATEGY: DELAY 4
+# MAX_FANOUT_CONSTRAINT: 6
+# RT_MAX_LAYER: Metal5
+FP_PIN_ORDER_CFG: dir::pin_order.cfg
+FP_PDN_MULTILAYER: false
+FP_SIZING: absolute
+
+# SDC files
+PNR_SDC_FILE: dir::impl.sdc
+SIGNOFF_SDC_FILE: dir::signoff.sdc
+
+# Power / ground nets
+VDD_NETS: ["VDD"]
+GND_NETS: ["VSS"]
+VERILOG_POWER_DEFINE: "USE_POWER_PINS"
+
+# Clock
+CLOCK_PORT: clk_i
+CLOCK_NET: clk_i
+# The chip runs at 1.024 MHz (976.6 ns). Closing timing at 200 ns (5 MHz) leaves a 4.9x margin.
+CLOCK_PERIOD: 200
+
+# Define Standard Cells
+STD_CELL_LIBRARY: sg13g2_stdcell
+
+# Technology LIBs
+LIB:
+  "*_fast_1p32V_m40C":
+    - pdk_dir::libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_fast_1p32V_m40C.lib.gz
+
+  "*_fast_1p65V_m40C":
+    - pdk_dir::libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_fast_1p65V_m40C.lib.gz
+  
+  "*_slow_1p08V_125C":
+    - pdk_dir::libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p08V_125C.lib.gz
+
+  "*_slow_1p35V_125C":
+    - pdk_dir::libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p35V_125C.lib.gz
+
+  "*_typ_1p20V_25C":
+    - pdk_dir::libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib.gz
+
+  "*_typ_1p50V_25C":
+    - pdk_dir::libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p50V_25C.lib.gz
+
+# Corners
+# DeltaWake runs its core from 1.2 V only, so sign-off uses the 1.2 V corners (+/-10 %).
+# The 1.5/1.65 V fast corners made hold repair add about 6300 delay buffers.
+STA_CORNERS:
+  - nom_fast_1p32V_m40C
+  - nom_slow_1p08V_125C
+  - nom_typ_1p20V_25C
+
+DEFAULT_CORNER: nom_typ_1p20V_25C
+
+# Fix setup violations
+# PL_RESIZER_SETUP_SLACK_MARGIN: 0.60
+# GRT_RESIZER_SETUP_SLACK_MARGIN: 0.55
+
+# Implementation slew target below the 2.5 ns library limit, so sign-off has margin at the slow corner
+MAX_TRANSITION_CONSTRAINT: 1.5
+
+# Fix hold violations (margins on top of the 0.1 ns hold uncertainty in impl.sdc)
+GRT_RESIZER_HOLD_SLACK_MARGIN: 0.05
+PL_RESIZER_HOLD_SLACK_MARGIN: 0.05
+PL_RESIZER_HOLD_MAX_BUFFER_PCT: 100
