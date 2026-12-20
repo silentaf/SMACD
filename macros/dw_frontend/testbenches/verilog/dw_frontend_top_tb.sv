@@ -1,71 +1,59 @@
-// SPDX-FileCopyrightText: 2026 Simon Dorrer and Harald Pretl
-// SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
-// Description: SystemVerilog testbench for the dw_frontend_top module.
+// SPDX-FileCopyrightText: 2026 Aman Gupta
+// SPDX-License-Identifier: Apache-2.0
+// Description: SystemVerilog smoke test of dw_frontend_top (make sim-rtl-verilog).
+// Streams pseudo-random PDM bits and checks that frame pulses arrive every 64 x 256 clocks.
+// The bit-exact checks against the golden model are in the cocotb testbench.
 
 `timescale 1ns / 1ps
+`default_nettype none
 
 module dw_frontend_top_tb;
-  // Parameters
-  parameter  real CLK_FREQ      = `CLK_FREQ_DEFAULT;
-  parameter  int  CTR_MAX       = `DW_FRONTEND_MAX_DEFAULT;
-  localparam int  CTR_BW        = $clog2(CTR_MAX + 1);
-  localparam real CLK_PERIOD_NS = 1e9 / CLK_FREQ;
 
-  // Signals
-  logic              clock   = 1'b0;
-  logic              reset_n = 1'b1; // active-low reset
-  logic              enable  = 1'b0;
-  logic [CTR_BW-1:0] dw_frontend_value;
+  localparam real CLK_PERIOD_NS = 1.0e9 / `CLK_FREQ_DEFAULT;
+  localparam int  FRAME_CYCLES  = 64 * 256;
 
-  // DUT
-  dw_frontend_top #(
-    .CTR_MAX(CTR_MAX)
-  ) dut_dw_frontend (
-    .clock_i(clock),
-    .reset_n_i(reset_n),
-    .enable_i(enable),
-    .dw_frontend_value_o(dw_frontend_value)
+  logic       clk = 1'b0, rst_n = 1'b0, pdm = 1'b0;
+  logic       miso, irq, frame, mic_clk_en;
+  logic [7:0] dbg;
+  logic [15:0] lfsr = 16'hACE1;
+
+  dw_frontend_top dut (
+    .clk_i(clk), .rst_ni(rst_n), .pdm_i(pdm), .test_mode_i(1'b0),
+    .spi_sck_i(1'b0), .spi_cs_ni(1'b1), .spi_mosi_i(1'b0), .spi_miso_o(miso),
+    .irq_o(irq), .frame_o(frame), .mic_clk_en_o(mic_clk_en), .dbg_o(dbg)
   );
 
-  // Clock generation
-  /* verilator lint_off STMTDLY */
-  always #(CLK_PERIOD_NS / 2) clock = ~clock;
-  /* verilator lint_on STMTDLY */
+  always #(CLK_PERIOD_NS / 2) clk = ~clk;
 
-  // Self-checking stimulus
+  always @(posedge clk) begin
+    lfsr <= {lfsr[14:0], lfsr[15] ^ lfsr[13] ^ lfsr[12] ^ lfsr[10]};
+    pdm  <= lfsr[0];
+  end
+
+  int frames = 0;
+  longint last = -1, now = 0;
+  always @(posedge clk) begin
+    now <= now + 1;
+    if (frame) begin
+      if (last >= 0 && now - last != FRAME_CYCLES)
+        $fatal(1, "FAIL: frame spacing %0d clocks, expected %0d", now - last, FRAME_CYCLES);
+      last   <= now;
+      frames <= frames + 1;
+    end
+  end
+
   initial begin
     $dumpfile("dw_frontend_top_tb.vcd");
-    $dumpvars;
-
-    // Reset pulse (2 clock cycles)
-    reset_n = 1'b0;
-    #(2 * CLK_PERIOD_NS);
-    reset_n = 1'b1;
-    #(CLK_PERIOD_NS);
-
-    if (dw_frontend_value !== '0)
-      $fatal(1, "FAIL: dw_frontend not zero after reset (got %0d)", dw_frontend_value);
-
-    // Hold disabled for a few cycles; value must not change
-    #(5 * CLK_PERIOD_NS);
-    if (dw_frontend_value !== '0)
-      $fatal(1, "FAIL: dw_frontend changed while disabled (got %0d)", dw_frontend_value);
-
-    // Enable dw_frontend, run for one full wrap and a few extra cycles
-    enable = 1'b1;
-    #((CTR_MAX + 5) * CLK_PERIOD_NS);
-    enable = 1'b0;
-
-    // Disabled hold check
-    #(5 * CLK_PERIOD_NS);
-
-    // Re-enable, run another batch
-    enable = 1'b1;
-    #(10 * CLK_PERIOD_NS);
-    enable = 1'b0;
-    #(2 * CLK_PERIOD_NS);
-
-    $display("PASS: simulation complete.");
+    $dumpvars(0, dw_frontend_top_tb);
+    repeat (4) @(posedge clk);
+    rst_n = 1'b1;
+    repeat (3 * FRAME_CYCLES + 100) @(posedge clk);
+    if (frames != 3) $fatal(1, "FAIL: %0d frames, expected 3", frames);
+    if (mic_clk_en !== 1'b0 || dbg !== 8'd0) $fatal(1, "FAIL: outputs not at reset values");
+    $display("PASS: 3 frames at %0d-clock spacing", FRAME_CYCLES);
     $finish;
   end
-endmodule // dw_frontend_top_tb
+
+endmodule
+
+`default_nettype wire

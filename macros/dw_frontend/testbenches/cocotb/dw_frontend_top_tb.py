@@ -1,207 +1,183 @@
-# SPDX-FileCopyrightText: 2026 Simon Dorrer and Harald Pretl
-# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+# SPDX-FileCopyrightText: 2026 Aman Gupta
+# SPDX-License-Identifier: Apache-2.0
+#
+# Description: Macro testbench of dw_frontend_top (make sim-rtl-cocotb, make sim-gl-cocotb with GL=1):
+# SPI register access, PDM to features against the golden model, PCM test mode.
+# Same tests as unit/test_dw_frontend_top.py, plus the gate-level option of the template.
 
 import os
-import re
-import logging
+import sys
 from pathlib import Path
 
+import numpy as np
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import Timer, RisingEdge, ClockCycles
+from cocotb.triggers import ClockCycles, RisingEdge, FallingEdge, ReadOnly, Timer
 from cocotb_tools.runner import get_runner
 
-sim      = os.getenv("SIM", "icarus")
-pdk_root = os.getenv("PDK_ROOT", Path("~/.ciel").expanduser())
-pdk      = os.getenv("PDK", "ihp-sg13g2")
-scl      = os.getenv("SCL", "sg13g2_stdcell")
-# GL=1 selects the gate-level netlist; anything else (unset, "0", "") stays in RTL mode.
-gl       = os.getenv("GL", "0").strip().lower() in ("1", "true", "yes", "on")
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[3]
+sys.path.insert(0, str(REPO / "model"))
 
-hdl_toplevel = "dw_frontend_top"
+from dwmodel.features import features_from_pcm, features_from_pdm  # noqa: E402
+from dwmodel.filterbank import design_filterbank  # noqa: E402
+from dwmodel.pdm import pcm_to_pdm  # noqa: E402
 
-# Defaults sourced from rtl/constants.sv, the single source of truth shared with the SV testbench and the DUT.
-_CONSTANTS_SV = Path(__file__).resolve().parent / "../../rtl/constants.sv"
-
-
-def _read_define(name: str) -> str:
-    """Extract the value of a `define <name> <value>` macro from rtl/constants.sv."""
-    text = _CONSTANTS_SV.read_text()
-    m = re.search(rf"^\s*`define\s+{re.escape(name)}\s+(\S+)", text, re.MULTILINE)
-    if m is None:
-        raise RuntimeError(f"`{name} not found in {_CONSTANTS_SV}")
-    return m.group(1)
+CLK_NS = 976
+SCK_HALF = 5          # clk cycles per SCK half period: SCK = clk/10
 
 
-CTR_MAX      = int(_read_define("DW_FRONTEND_MAX_DEFAULT"))
-CLK_FREQ_HZ      = float(_read_define("CLK_FREQ_DEFAULT"))
-CLK_FREQ_MHZ     = int(CLK_FREQ_HZ / 1e6)
-CTR_BW = (CTR_MAX + 1).bit_length() if CTR_MAX > 0 else 1
+class Spi:
+    def __init__(self, dut):
+        self.dut = dut
+        dut.spi_sck_i.value = 0
+        dut.spi_cs_ni.value = 1
+        dut.spi_mosi_i.value = 0
+
+    async def _xfer_bits(self, out_bits):
+        d = self.dut
+        got = []
+        for b in out_bits:
+            d.spi_mosi_i.value = b
+            await ClockCycles(d.clk_i, SCK_HALF)
+            d.spi_sck_i.value = 1
+            got.append(int(d.spi_miso_o.value))      # sample MISO at the rising edge
+            await ClockCycles(d.clk_i, SCK_HALF)
+            d.spi_sck_i.value = 0
+        return got
+
+    @staticmethod
+    def _bits(v, n):
+        return [(v >> (n - 1 - i)) & 1 for i in range(n)]
+
+    async def write(self, addr, words):
+        d = self.dut
+        d.spi_cs_ni.value = 0
+        await ClockCycles(d.clk_i, SCK_HALF)
+        bits = self._bits(0x02, 8) + self._bits(addr, 16)
+        for w in words:
+            bits += self._bits(w & 0xFFFFFFFF, 32)
+        await self._xfer_bits(bits)
+        await ClockCycles(d.clk_i, SCK_HALF)
+        d.spi_cs_ni.value = 1
+        await ClockCycles(d.clk_i, 2 * SCK_HALF)
+
+    async def read(self, addr, n):
+        d = self.dut
+        d.spi_cs_ni.value = 0
+        await ClockCycles(d.clk_i, SCK_HALF)
+        got = await self._xfer_bits(self._bits(0x03, 8) + self._bits(addr, 16) + [0] * 8 + [0] * (32 * n))
+        await ClockCycles(d.clk_i, SCK_HALF)
+        d.spi_cs_ni.value = 1
+        await ClockCycles(d.clk_i, 2 * SCK_HALF)
+        data = got[32:]
+        return [int("".join(map(str, data[32 * i : 32 * i + 32])), 2) for i in range(n)]
 
 
-async def start_clock(clock, freq=CLK_FREQ_MHZ):
-    """Start the clock @ freq MHz"""
-    period_ns = round(1 / freq * 1000, 4)
-    c = Clock(clock, period_ns, "ns")
-    cocotb.start_soon(c.start())
+async def setup(dut, test_mode=0):
+    cocotb.start_soon(Clock(dut.clk_i, CLK_NS, "ns").start())
+    dut.rst_ni.value = 0
+    dut.pdm_i.value = 0
+    dut.test_mode_i.value = test_mode
+    spi = Spi(dut)
+    await ClockCycles(dut.clk_i, 4)
+    dut.rst_ni.value = 1
+    await ClockCycles(dut.clk_i, 4)
+    return spi
 
 
-async def reset(dut, cycles=2):
-    """Pulse the active-low reset for `cycles` clock cycles."""
-    cocotb.log.info("Reset asserted...")
-
-    dut.reset_n_i.value = 0
-    dut.enable_i.value  = 0
-    await ClockCycles(dut.clock_i, cycles)
-    dut.reset_n_i.value = 1
-    await RisingEdge(dut.clock_i)
-
-    cocotb.log.info("Reset deasserted.")
-
-
-async def start_up(dut):
-    """Startup sequence: clock + reset, dw_frontend disabled, value cleared."""
-    await start_clock(dut.clock_i, CLK_FREQ_MHZ)
-    await reset(dut)
-
-
-@cocotb.test()
-async def test_reset_clears_dw_frontend(dut):
-    """After reset deasserts, dw_frontend_value_o must be zero."""
-    logger = logging.getLogger("dw_frontend_tb")
-
-    logger.info("Startup sequence...")
-    await start_up(dut)
-
-    assert int(dut.dw_frontend_value_o.value) == 0, \
-        f"dw_frontend not zero after reset (got {int(dut.dw_frontend_value_o.value)})"
-
-    logger.info("Done!")
-
-
-@cocotb.test()
-async def test_holds_when_disabled(dut):
-    """With enable_i = 0, dw_frontend_value_o must not change."""
-    logger = logging.getLogger("dw_frontend_tb")
-
-    logger.info("Startup sequence...")
-    await start_up(dut)
-
-    dut.enable_i.value = 0
-    await ClockCycles(dut.clock_i, 20)
-
-    assert int(dut.dw_frontend_value_o.value) == 0, \
-        f"dw_frontend changed while disabled (got {int(dut.dw_frontend_value_o.value)})"
-
-    logger.info("Done!")
+def unpack_feats(words):
+    return [(words[c // 4] >> (8 * (c % 4))) & 0xFF for c in range(16)]
 
 
 @cocotb.test()
-async def test_increments_when_enabled(dut):
-    """With enable_i = 1, dw_frontend_value_o must increment by 1 every clock."""
-    logger = logging.getLogger("dw_frontend_tb")
-
-    logger.info("Startup sequence...")
-    await start_up(dut)
-
-    dut.enable_i.value = 1
-
-    # Sample on a few subsequent clock edges and verify monotonic +1
-    expected = 1
-    for _ in range(min(8, CTR_MAX + 1)):
-        await RisingEdge(dut.clock_i)
-        await Timer(1, "ns")  # let combinational settle past edge
-        got = int(dut.dw_frontend_value_o.value)
-        assert got == expected, f"expected {expected}, got {got}"
-        expected += 1
-
-    logger.info("Done!")
+async def test_registers(dut):
+    spi = await setup(dut)
+    assert (await spi.read(0x0000, 1))[0] == 0x44570001
+    await spi.write(0x0001, [0x0000_0051])            # front end on, gain 5
+    await spi.write(0x0007, [3])
+    ctrl, = await spi.read(0x0001, 1)
+    assert ctrl == 0x51, hex(ctrl)
+    c = design_filterbank()
+    w = await spi.read(0x0010 + 2 * 3, 2)             # channel 3 coefficients, burst read
+    assert w[0] == ((int(c.a1[3]) & 0xFFFF) << 16) | (int(c.b[3]) & 0xFFFF), hex(w[0])
+    assert w[1] == int(c.a2[3]) & 0xFFFF
+    await spi.write(0x0012, [0x1234_5678, 0x0000_9ABC])  # burst write channel 1
+    w = await spi.read(0x0012, 2)
+    assert w == [0x1234_5678, 0x9ABC], [hex(x) for x in w]
+    assert (await spi.read(0x0007, 1))[0] == 3
 
 
 @cocotb.test()
-async def test_wraps_at_max(dut):
-    """Dw_frontend must wrap from CTR_MAX back to 0."""
-    logger = logging.getLogger("dw_frontend_tb")
+async def test_pdm_to_features(dut):
+    spi = await setup(dut)
+    t = np.arange(3 * 256) / 16000
+    audio = 0.6 * np.sin(2 * np.pi * (150 * t + 4000 * t ** 2))
+    bits = pcm_to_pdm(audio, level=0.5)
+    n_frames = len(bits) // (64 * 256)
+    got = []
 
-    logger.info("Startup sequence...")
-    await start_up(dut)
+    async def drive():
+        for b in bits:
+            dut.pdm_i.value = int(b)
+            await RisingEdge(dut.clk_i)
 
-    dut.enable_i.value = 1
+    cocotb.start_soon(drive())
+    for _ in range(n_frames - 1):       # the last frame may not complete because of the start offset
+        while True:
+            await RisingEdge(dut.clk_i)
+            await ReadOnly()
+            if int(dut.frame_o.value):
+                break
+        await FallingEdge(dut.clk_i)
+        got.append(unpack_feats(await spi.read(0x0040, 4)))
+    status, = await spi.read(0x0002, 1)
+    assert status & 0xFFFF == len(got)
+    # The CIC integrates k zeros between reset release and the first stimulus bit: find k, then
+    # require every frame to match the golden model with that one offset.
+    got = np.array(got)
+    matches = [k for k in range(64)
+               if np.array_equal(features_from_pdm(np.concatenate([np.zeros(k, np.uint8), bits]))[: len(got)], got)]
+    dut._log.info(f"start offsets that match all {len(got)} frames: {matches}")
+    assert matches and matches[0] <= 8, matches   # a one-sample shift rarely changes an 8-bit log feature
 
-    # Run long enough to hit CTR_MAX and wrap
-    saw_max  = False
-    saw_wrap = False
-    prev     = 0
-    for _ in range(2 * (CTR_MAX + 1) + 4):
-        await RisingEdge(dut.clock_i)
-        await Timer(1, "ns")
-        cur = int(dut.dw_frontend_value_o.value)
-        if cur == CTR_MAX:
-            saw_max = True
-        if saw_max and prev == CTR_MAX and cur == 0:
-            saw_wrap = True
-            break
-        prev = cur
 
-    assert saw_max,  "dw_frontend never reached CTR_MAX"
-    assert saw_wrap, "dw_frontend did not wrap from CTR_MAX to 0"
+@cocotb.test()
+async def test_pcm_test_mode(dut):
+    spi = await setup(dut, test_mode=1)
+    t = np.arange(256) / 16000
+    pcm = np.rint(9000 * np.sin(2 * np.pi * 1000 * t)).astype(np.int64)
+    for x in pcm:
+        await spi.write(0x0008, [int(x) & 0xFFFF])
+    await ClockCycles(dut.clk_i, 80)
+    got = unpack_feats(await spi.read(0x0040, 4))
+    assert got == features_from_pcm(pcm)[0].tolist()
 
-    logger.info("Done!")
 
 
 def dw_frontend_top_runner():
-
-    proj_path = Path(__file__).resolve().parent
-
-    sources  = []
-    defines  = {}
-    includes = [proj_path / "../../rtl/"]
-
+    sim = os.getenv("SIM", "icarus")
+    gl = os.getenv("GL", "0").strip().lower() in ("1", "true", "yes", "on")
+    pdk_root = Path(os.getenv("PDK_ROOT", Path("~/.ciel").expanduser()))
+    pdk = os.getenv("PDK", "ihp-sg13g2")
+    scl = os.getenv("SCL", "sg13g2_stdcell")
+    rtl = HERE / "../../rtl"
     if gl:
-        # SCL models
-        sources.append(Path(pdk_root) / pdk / "libs.ref" / scl / "verilog" / f"{scl}.v")
-        sources.append(Path(pdk_root) / pdk / "libs.ref" / scl / "verilog" / "sg13g2_udp.v")
-
-        # Unpowered gate-level netlist of the macro
-        sources.append(proj_path / f"../../final/nl/{hdl_toplevel}.nl.v")
-
-        # Unpowered netlist: USE_POWER_PINS must NOT be defined at all
-        # (passing USE_POWER_PINS=False would still define the macro).
+        srcs = [pdk_root / pdk / "libs.ref" / scl / "verilog" / f"{scl}.v",
+                pdk_root / pdk / "libs.ref" / scl / "verilog" / "sg13g2_udp.v",
+                HERE / "../../final/nl/dw_frontend_top.nl.v"]
+        defines = {}   # unpowered netlist: USE_POWER_PINS must not be defined at all
     else:
-        sources.append(proj_path / "../../rtl/constants.sv")
-        sources.append(proj_path / "../../rtl/dw_frontend.sv")
-        sources.append(proj_path / "../../rtl/dw_frontend_top.sv")
-
-    build_args = []
-
-    if sim == "icarus":
-        # -gno-specify: skip specify blocks; sg13g2_stdcell.v uses
-        # `ifnone with edge-sensitive paths`, which iverilog can't parse.
-        build_args = ["-DSIM", "-gno-specify"]
-
-    if sim == "verilator":
-        build_args = ["--timing", "--trace", "--trace-fst", "--trace-structs"]
-
+        srcs = [rtl / "constants.sv"] + [rtl / f for f in
+                ("dw_cic.sv", "dw_feat.sv", "dw_spi.sv", "dw_regs.sv", "dw_frontend_top.sv")]
+        defines = {}
+    bd = HERE / "sim_build"
     runner = get_runner(sim)
-    runner.build(
-        sources=sources,
-        hdl_toplevel=hdl_toplevel,
-        defines=defines,
-        always=True,
-        includes=includes,
-        build_args=build_args,
-        waves=True,
-        timescale=("1ns", "1fs")
-    )
-
-    plusargs = []
-
-    runner.test(
-        hdl_toplevel=hdl_toplevel,
-        test_module="dw_frontend_top_tb",
-        plusargs=plusargs,
-        waves=True,
-    )
+    runner.build(sources=srcs, hdl_toplevel="dw_frontend_top", defines=defines, always=True,
+                 includes=[rtl], build_args=["-g2012", "-DSIM", "-gno-specify"] if sim == "icarus" else ["--timing"],
+                 build_dir=bd, waves=True, timescale=("1ns", "1ps"))
+    runner.test(hdl_toplevel="dw_frontend_top", test_module="dw_frontend_top_tb", test_dir=HERE,
+                build_dir=bd, waves=True)
 
 
 if __name__ == "__main__":

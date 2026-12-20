@@ -2,7 +2,13 @@
 
 An always-on microphone-to-keyword chip in IHP SG13G2 130 nm, built with open-source tools only. A PDM MEMS microphone connects directly to the chip. A programmable 16-channel IIR filterbank computes log-energy features, and a temporal-sparsity delta-GRU classifies them. A wake pin rises when a keyword is heard. Entry to the SMACD 2027 Open-Source Design Challenge.
 
-Status (2026-12-20): bit-exact golden model of the feature extractor done, floating-point baseline 92.5% on Google Speech Commands (12 classes) using the chip's own features, RTL not started. See [TASKS.md](TASKS.md) and [doc/deltawake_architecture.md](doc/deltawake_architecture.md).
+Status (2026-12-20):
+
+- Golden model (`model/`): bit-exact Python reference of the whole chip. On Google Speech Commands (12 classes) using the chip's own features: floating-point GRU 92.5%, integer delta-GRU 91.5% with 25% of the dense multiply-accumulates.
+- Tier 0 RTL (`macros/dw_frontend/`): PDM input, CIC decimator, 16-channel IIR filterbank, log-energy features, SPI registers. Every block matches the golden model bit for bit in cocotb, Verilator lint clean. Hardening in progress.
+- Tier 1 (delta-GRU in RTL with SRAM weights): not started.
+
+See [TASKS.md](TASKS.md) for the plan and [doc/deltawake_architecture.md](doc/deltawake_architecture.md) for the design.
 
 Started from [ihp-sg13g2-ams-chip-template](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template) commit `789d094` with `make project`. Local changes needed for the pinned container are listed in [doc/upstream.md](doc/upstream.md).
 

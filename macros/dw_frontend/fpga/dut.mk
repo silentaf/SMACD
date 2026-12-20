@@ -3,7 +3,7 @@
 
 # RTL of the design under test, shared by all boards.
 #
-# constants.sv defines the `DW_FRONTEND_MAX_DEFAULT / `CLK_FREQ_DEFAULT macros and must
+# constants.sv defines the `CLK_FREQ_DEFAULT macro and must
 # compile before any module that references them, so it is the first entry
 # (Yosys 0.64 cannot parse `import pkg::*` in a module header, see rtl/constants.sv).
 
@@ -14,5 +14,8 @@ SRC_DIR := ../../rtl
 
 DUT_SRCS := \
 	$(SRC_DIR)/constants.sv \
-	$(SRC_DIR)/dw_frontend.sv \
+	$(SRC_DIR)/dw_cic.sv \
+	$(SRC_DIR)/dw_feat.sv \
+	$(SRC_DIR)/dw_spi.sv \
+	$(SRC_DIR)/dw_regs.sv \
 	$(SRC_DIR)/dw_frontend_top.sv

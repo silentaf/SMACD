@@ -80,12 +80,15 @@ FINAL_DIR      	:= final
 LAY_DIR        	:= final/gds
 
 # Variables for simulation and linting targets
-# constants.sv defines the `DW_FRONTEND_MAX_DEFAULT / `CLK_FREQ_DEFAULT macros and must
+# constants.sv defines the `CLK_FREQ_DEFAULT macro and must
 # compile before any module that references them, so it is the first entry in MODULES_SIM
 # and in both branches of _SIM_SRCS / _LINT_SRCS below (Yosys 0.64 cannot parse
 # `import pkg::*` in a module header, see rtl/constants.sv).
 MODULES_SYNTH := \
-	$(SRC_DIR)/dw_frontend.sv \
+	$(SRC_DIR)/dw_cic.sv \
+	$(SRC_DIR)/dw_feat.sv \
+	$(SRC_DIR)/dw_spi.sv \
+	$(SRC_DIR)/dw_regs.sv \
 	$(SRC_DIR)/dw_frontend_top.sv
 
 MODULES_SIM :=  \
@@ -134,8 +137,11 @@ lint-verilog: ## Lint Verilog source files with Verilator (usage: make lint-veri
 	verilator --lint-only -I"$(SRC_DIR)" $(_LINT_SRCS)
 .PHONY: lint-verilog
 
-lint-verilog-all: ## Lint all Verilog source files (dw_frontend, dw_frontend_top)
-	$(MAKE) lint-verilog CELL=dw_frontend
+lint-verilog-all: ## Lint all Verilog source files (each submodule, then dw_frontend_top)
+	$(MAKE) lint-verilog CELL=dw_cic
+	$(MAKE) lint-verilog CELL=dw_feat
+	$(MAKE) lint-verilog CELL=dw_spi
+	$(MAKE) lint-verilog CELL=dw_regs
 	$(MAKE) lint-verilog
 .PHONY: lint-verilog-all
 # ================================================================================================
@@ -150,7 +156,7 @@ TB ?= $(CELL)_tb_tran
 SCRIPT ?= plot_$(CELL)
 
 sim-rtl-verilog: ## Run RTL simulation of CELL cell with Icarus Verilog (usage: make sim-rtl-verilog [CELL=<cellname>])
-	iverilog -g2012 -DSIM -o $(VERILOG_TB_DIR)/test_$(CELL) $(_SIM_SRCS) $(VERILOG_TB_DIR)/$(CELL)_tb.$(_TB_EXT)
+	iverilog -g2012 -DSIM -I"$(SRC_DIR)" -o $(VERILOG_TB_DIR)/test_$(CELL) $(_SIM_SRCS) $(VERILOG_TB_DIR)/$(CELL)_tb.$(_TB_EXT)
 	cd $(VERILOG_TB_DIR) && vvp test_$(CELL)
 	rm -f $(VERILOG_TB_DIR)/test_$(CELL)
 .PHONY: sim-rtl-verilog
