@@ -23,12 +23,12 @@ TOP_METAL_LAYER=134
 # Floorplan coordinates in um
 DIE_LLX=0      # Die lower-left X coordinate (layout origin)
 DIE_LLY=0      # Die lower-left Y coordinate (layout origin)
-DIE_URX=1600   # Die upper-right X coordinate
-DIE_URY=1600   # Die upper-right Y coordinate
+DIE_URX=2000   # Die upper-right X coordinate
+DIE_URY=2000   # Die upper-right Y coordinate
 CORE_LLX=365   # Core lower-left X coordinate
 CORE_LLY=365   # Core lower-left Y coordinate
-CORE_URX=1235  # Core upper-right X coordinate
-CORE_URY=1235  # Core upper-right Y coordinate
+CORE_URX=1635  # Core upper-right X coordinate
+CORE_URY=1635  # Core upper-right Y coordinate
 
 # Logo placement relative to the core lower-left corner in um
 LOGO_CORE_MARGIN_LEFT=35

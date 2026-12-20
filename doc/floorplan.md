@@ -1,112 +1,61 @@
 # Chip Floorplan
 
-This document describes the physical floorplan of this chip and is the human-readable companion to the macro `instances` blocks in [config.yaml](../flow/librelane/config.yaml).
+The physical floorplan of the DeltaWake chip. This is the human-readable companion to the macro `instances` blocks in [config.yaml](../flow/librelane/config.yaml).
 
 Related documents:
 - Pinout: [pinout.md](pinout.md)
 - Specifications: [specifications.md](specifications.md)
 
 
-## Die / core geometry
+## Die and core geometry
 
-| Parameter                | Value                                                |
-| ------------------------ | ---------------------------------------------------- |
-| `DIE_AREA`               | `[0, 0, 1600, 1600]` µm  (1.6 mm × 1.6 mm)           |
-| `CORE_AREA`              | `[365, 365, 1235, 1235]` µm  (870 µm × 870 µm)       |
-| Padframe margin per side | 365 µm (between die edge and core)                   |
-| `FP_SIZING`              | `absolute`                                           |
-| Clock period             | 20 ns (50 MHz)                                       |
-| Core supply              | 1.5 V (`VDD` / `VSS`)                                |
-| I/O supply               | 3.3 V (`IOVDD` / `IOVSS`)                            |
+| Parameter | Value |
+|---|---|
+| `DIE_AREA` | `[0, 0, 2000, 2000]` µm (2.0 mm × 2.0 mm = 4.0 mm², challenge limit 5 mm²) |
+| `CORE_AREA` | `[365, 365, 1635, 1635]` µm (1270 µm × 1270 µm = 1.61 mm²) |
+| Padframe margin per side | 365 µm (between die edge and core) |
+| Pads | 8 per side, 80 µm wide, 80 µm gaps, row ends 80 µm from the corner cells |
+| Clock | 1.024 MHz in operation, timing closed at 200 ns (5 MHz) |
+| Core supply | 1.2 V (`VDD` / `VSS`) |
+| I/O supply | 3.3 V (`IOVDD` / `IOVSS`) |
 
-The 365 µm padframe margin holds the [bondpads](../ip/sg13g2_ip__bondpad_70x70/), [JKU](../ip/sg13g2_ip__jku/) and [names](../ip/sg13g2_ip__jku_names/) logos, IHP IO cells, corner cells, fillers and the top-level power ring (TopMetal1 vertical + TopMetal2 horizontal, 15 µm wide, 5 µm spacing, see [config.yaml](../flow/librelane/config.yaml) and [pdn_cfg.tcl](../flow/librelane/pdn_cfg.tcl)).
+The 365 µm padframe margin holds the [bondpads](../ip/sg13g2_ip__bondpad_70x70/), the IHP IO cells, corner cells, fillers and the core power ring (TopMetal1 vertical and TopMetal2 horizontal, 15 µm wide, 5 µm spacing, see [config.yaml](../flow/librelane/config.yaml) and [pdn_cfg.tcl](../flow/librelane/pdn_cfg.tcl)).
 
 
 ## Hard macros
 
-Five hard macros are placed inside the core:
+| Macro instance | Cell | Size (W × H) | Lower-left (x, y) | Upper-right (x, y) | Orientation |
+|---|---|---|---|---|---|
+| `i_deltawake_core.i_frontend` | `dw_frontend_top` | 800 × 800 µm | (435, 435) | (1235, 1235) | N |
 
-| Macro instance              | Cell                                  | Size (W × H)       | Lower-left (x, y) | Upper-right (x, y) | Orientation |
-| --------------------------- | ------------------------------------- | ------------------ | ----------------- | ------------------ | ----------- |
-| `i_deltawake_core.sram_0`        | `RM_IHPSG13_1P_1024x32_c2_bm_bist`    | 416.64 × 336.46 µm | (435, 495)        | (851.64, 831.46)   | N           |
-| `i_deltawake_core.counter1`      | `counter_top`                         | 200 × 100 µm       | (935, 995)        | (1135, 1095)       | N           |
-| `i_deltawake_core.counter2`      | `counter_top`                         | 200 × 100 µm       | (935, 495)        | (1135, 595)        | FS          |
-| `i_deltawake_core.inverter1`     | `inverter_top`                        | 54.18 × 81.92 µm   | (1080.00, 850.08) | (1134.18, 932.00)  | N           |
-| `i_deltawake_core.inverter2`     | `inverter_top`                        | 54.18 × 81.92 µm   | (1080.00, 658.14) | (1134.18, 740.06)  | N           |
-
-The values are kept in the `instances` blocks of [config.yaml](../flow/librelane/config.yaml). The `inverter_top` coordinates are tied to the `Metal3` routing grid (`X` is a multiple of 0.48 µm, `Y` a multiple of 0.42 µm). See [Librelane Cheatsheet](librelane/librelane_cheatsheet.md) for more details on the orientation and configurations.
+The core glue (pad assignment and the `mic_clk` clock gate) is placed by the chip flow around the macro.
 
 
-## Macro placement (top view)
-
-With the current `CORE_AREA` `[365,365,1235,1235]`, the macros occupy the right-hand side of the core: SRAM and `counter2` in the lower half, `counter1` and both inverter instances in the upper half.
+## Placement (top view)
 
 ```text
-y=1235 ┌───────────────────────────────────────────────┐
-       │                                               │
-       │                                  ┌─counter1─┐ │
- 1095  │                                  │(935,995) │ │
-       │                                  └──────────┘ │
-       │                                               │
-  932  │                                   ┌inv1────┐  │
-       │                                   │(1080,  │  │
-       │                                   │ 850.08)│  │
-  740  │                                   └inv2────┘  │
-       │                                   ┌────────┐  │
-       │                                   │(1080,  │  │
-  658  │                                   │ 658.14)│  │
-       │ ┌─sram_0───────────────────────┐  └────────┘  │
-       │ │ (435,495) → (851.64, 831.46) │              │
-  595  │ │                              │ ┌counter2──┐ │
-       │ │                              │ │(935,495) │ │
-  495  │ └──────────────────────────────┘ └──────────┘ │
-       │                                               │
-y= 365 └───────────────────────────────────────────────┘
-       x=365         906       935          1080      1235
+y=1635 ┌──────────────────────────────────────────────┐
+       │                                              │
+       │      free: Tier 1 delta-GRU and SRAMs        │
+ 1235  │ ┌──────────────────────────────┐             │
+       │ │                              │             │
+       │ │        dw_frontend_top       │    free     │
+       │ │        (435,435) to          │             │
+       │ │        (1235,1235)           │             │
+       │ │                              │             │
+  435  │ └──────────────────────────────┘             │
+y= 365 └──────────────────────────────────────────────┘
+       x=365                           1235         1635
 ```
 
-Pad order (away from origin) on each side (see [pinout.md](pinout.md) for the full per-pad breakdown):
-
-| Side  | Pad order                                                                             |
-| ----- | ------------------------------------------------------------------------------------- |
-| West  | SRAM_out, VSS, VDD, IOVSS, IOVDD, enable, rst_n, clk                  (bottom → top)  |
-| North | counter1[3:0] (4 outputs), counter1[7:4] / inv1.vin (4 bidir)         (left → right)  |
-| South | counter2[7:0] (8 outputs)                                             (left → right)  |
-| East  | inverter2 ch1/ch2 analog (4 pads), inverter1.vout1..vout4 (4 outputs) (bottom → top)  |
-
-
-## Power-distribution network (PDN)
-
-The PDN is generated by [pdn_cfg.tcl](../flow/librelane/pdn_cfg.tcl) on top of the chip top-level grid that LibreLane builds from the `PDN_*` keys in [config.yaml](../flow/librelane/config.yaml).
-
-| Domain / macro         | Stripes                                                       | Connect            |
-| ---------------------- | ------------------------------------------------------------- | ------------------ |
-| Chip core              | TopMetal1 vertical + TopMetal2 horizontal                     | TM2 ↔ TM1          |
-| Core ring              | TM1 + TM2, 15 µm wide, 5 µm spacing, `-connect_to_pads`       | core ring ↔ pads   |
-| `sram_0` (custom)      | Metal5 stripes, 2.81 µm wide, 11.24 µm pitch                  | M4 ↔ M5 ↔ TM1      |
-| `inverter1/2` (custom) | none added, relies on chip top-level stripes                 | TM2 ↔ TM1, TM2 ↔ M5|
-| Default macro grid     | TM2 ↔ TM1 (used by counter1 / counter2)                       | TM2 ↔ TM1          |
-
-The SRAM has a secondary `VDDARRAY!` supply pin in its LEF in addition to `VDD!`/`VSS!`. The two `PDN_MACRO_CONNECTIONS` lines in [config.yaml](../flow/librelane/config.yaml) bind both pin sets to the chip top-level `VDD` / `VSS` nets.
-
-
-## Logos
-
-Two decorative IPs sit in the upper corners of the die (outside the core, between the core ring and the seal ring):
-
-| Instance     | Cell                  | Location                                                                        |
-| ------------ | --------------------- | ----------------------------------------------------------------------          |
-| `jku_logo`   | `sg13g2_ip__jku`      | `($DIE_AREA[0] + 36.4 + 20.4, $DIE_AREA[3] - 36.4 - 120.4)` = (56.8, 1443.2)    |
-| `jku_names`  | `sg13g2_ip__jku_names`| `($DIE_AREA[2] - 36.4 - 120.4, $DIE_AREA[3] - 36.4 - 120.4)` = (1443.2, 1443.2) |
-
-Both logos are listed as `IGNORE_DISCONNECTED_MODULES` in [config.yaml](../flow/librelane/config.yaml) so LibreLane does not flag them as floating logic.
+The front end sits in the lower left, close to the west pads (clk, rst_n, pdm_data) and the south pads (SPI). The upper strip (about 1270 × 330 µm) and the right strip (about 330 × 800 µm) are kept free for Tier 1. Tier 1 needs two `RM_IHPSG13_1P_2048x32_c2_bm_bist` (416.64 × 626.7 µm each) and one `RM_IHPSG13_1P_256x32` (416.64 × 118.78 µm). These do not fit in the current free strips, so Tier 1 reshapes the front end macro (it uses about 0.3 mm² of cells) or moves to the 2.2 mm fallback die. See [deltawake_architecture.md](deltawake_architecture.md).
 
 
 ## Constraints when editing the floorplan
 
-For every macro `M` placed at `(X, Y)` with size `W × H`:
+For every macro placed at `(X, Y)` with size `W × H`:
 
-1. **Inside the core:** `X ≥ 365`, `Y ≥ 365`, `X + W ≤ 1235`, `Y + H ≤ 1235`.
-2. **No overlap** with any other macro rectangle (RePlAce will diverge with `[GPL-0305]` otherwise).
-3. **Aligned to the row grid:** the `inverter_top` macro additionally requires `X` and `Y` to be multiples of the Metal3 pitches (0.48 µm, 0.42 µm).
-4. **Clear of the IO ring:** routing inside the bondpad area is reserved for the padframe.
+1. Inside the core: `X ≥ 365`, `Y ≥ 365`, `X + W ≤ 1635`, `Y + H ≤ 1635`.
+2. No overlap with any other macro (global placement diverges with `[GPL-0305]` otherwise).
+3. Clear of the IO ring: routing inside the bondpad area is reserved for the padframe.
+4. Mirror any change here and in [specifications.md](specifications.md).

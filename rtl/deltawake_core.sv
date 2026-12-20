@@ -1,216 +1,113 @@
-// SPDX-FileCopyrightText: 2026 Simon Dorrer and Harald Pretl
-// SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
-// Description: Top-level chip core.
-// Instantiates and connects the digital and analog macros.
+// SPDX-FileCopyrightText: 2026 Aman Gupta
+// SPDX-License-Identifier: Apache-2.0
+// Description: DeltaWake chip core. Connects the pad-ring signals to the hardened macros.
+//
+// Tier 0: the front end (PDM -> CIC -> 16-band filterbank -> log energy) and the SPI slave live
+// in the dw_frontend_top macro. The wake output is held low until the Tier 1 delta-GRU macro is
+// added.
+//
+// Pad mapping (see doc/pinout.md):
+//   input_in[0]   pdm_data     input_in[1] test_mode   input_in[2] spi_sck
+//   input_in[3]   spi_cs_n     input_in[4] spi_mosi
+//   output_out[0] mic_clk      output_out[1] spi_miso  output_out[2] wake
+//   output_out[3] irq          output_out[4] frame     output_out[12:5] dbg[7:0]
 
 `default_nettype none
 
 module deltawake_core #(
-    parameter int unsigned NUM_INPUT_PADS,
-    parameter int unsigned NUM_OUTPUT_PADS,
-    parameter int unsigned NUM_BIDIR_PADS,
-    parameter int unsigned NUM_ANALOG_PADS
+    parameter int unsigned NUM_INPUT_PADS  = 5,
+    parameter int unsigned NUM_OUTPUT_PADS = 13
 )(
     `ifdef USE_POWER_PINS
     inout  wire VDD,
     inout  wire VSS,
     `endif
 
-    input  logic clk,       // clock
-    input  logic rst_n,     // reset (active low)
+    input  logic clk,       // 1.024 MHz system and microphone clock
+    input  logic rst_n,     // reset (active low, asynchronous assert)
 
-    input  logic [NUM_INPUT_PADS-1 :0] input_in,        // Input value
-    output logic [NUM_OUTPUT_PADS-1:0] output_out,      // Output value
-    input  logic [NUM_BIDIR_PADS-1 :0] bidir_in,        // Bidir input value
-    output logic [NUM_BIDIR_PADS-1 :0] bidir_out,       // Bidir output value
-    output logic [NUM_BIDIR_PADS-1 :0] bidir_oe,        // Bidir output enable
-
-    inout  wire  [NUM_ANALOG_PADS-1:0] analog_padres,   // Analog (via pad secondary ESD protection)
-    inout  wire  [NUM_ANALOG_PADS-1:0] analog_padbare   // Analog (direct pad connection with primary ESD protection)
+    input  logic [NUM_INPUT_PADS-1 :0] input_in,
+    output logic [NUM_OUTPUT_PADS-1:0] output_out
 );
 
     // ======================================================
-    // Input Assignments
+    // Input assignments
     // ======================================================
-    logic enable;
-    assign enable = input_in[0];
-
-    // Inverter 1 (vin* are inout ports on inverter_top -> must be wire)
-    wire inv1_din1 = bidir_in[0];
-    wire inv1_din2 = bidir_in[1];
-    wire inv1_din3 = bidir_in[2];
-    wire inv1_din4 = bidir_in[3];
-
-    // Inverter 2 (analog inputs tapped from the pad ring)
-    wire inv2_vin1 = analog_padres[0];
-    wire inv2_vin2 = analog_padres[1];
-    // ======================================================
+    logic pdm_data, test_mode, spi_sck, spi_cs_n, spi_mosi;
+    assign pdm_data  = input_in[0];
+    assign test_mode = input_in[1];
+    assign spi_sck   = input_in[2];
+    assign spi_cs_n  = input_in[3];
+    assign spi_mosi  = input_in[4];
 
     // ======================================================
-    // Counter 1 (digital macro)
+    // Front end and SPI slave (hardened macro)
     // ======================================================
-    logic [7:0] counter1_value;
+    logic       spi_miso, fe_irq, frame, mic_clk_en;
+    logic [7:0] dbg;
 
-    counter_top counter1 (
+    dw_frontend_top i_frontend (
         `ifdef USE_POWER_PINS
-        .VDD(VDD),
-        .VSS(VSS),
+        .VDD          (VDD),
+        .VSS          (VSS),
         `endif
-        .clock_i        (clk),
-        .reset_n_i      (rst_n),
-        .enable_i       (enable),
-        .counter_value_o(counter1_value)
+        .clk_i        (clk),
+        .rst_ni       (rst_n),
+        .pdm_i        (pdm_data),
+        .test_mode_i  (test_mode),
+        .spi_sck_i    (spi_sck),
+        .spi_cs_ni    (spi_cs_n),
+        .spi_mosi_i   (spi_mosi),
+        .spi_miso_o   (spi_miso),
+        .irq_o        (fe_irq),
+        .frame_o      (frame),
+        .mic_clk_en_o (mic_clk_en),
+        .dbg_o        (dbg)
     );
-    // ======================================================
 
     // ======================================================
-    // Counter 2 (digital macro)
+    // Microphone clock: glitch-free gated copy of clk
     // ======================================================
-    logic [7:0] counter2_value;
+    logic mic_clk;
 
-    counter_top counter2 (
-        `ifdef USE_POWER_PINS
-        .VDD(VDD),
-        .VSS(VSS),
-        `endif
-        .clock_i        (clk),
-        .reset_n_i      (rst_n),
-        .enable_i       (enable),
-        .counter_value_o(counter2_value)
+    dw_clkgate i_mic_clk_gate (
+        .clk_i  (clk),
+        .en_i   (mic_clk_en),
+        .gclk_o (mic_clk)
     );
-    // ======================================================
 
     // ======================================================
-    // Inverter 1 (analog macro, used as digital inverter)
+    // Output assignments
     // ======================================================
-    wire inv1_dout1;
-    wire inv1_dout2;
-    wire inv1_dout3;
-    wire inv1_dout4;
+    assign output_out[0]    = mic_clk;
+    assign output_out[1]    = spi_miso;
+    assign output_out[2]    = 1'b0;      // wake: driven by the Tier 1 delta-GRU
+    assign output_out[3]    = fe_irq;
+    assign output_out[4]    = frame;
+    assign output_out[12:5] = dbg;
 
-    inverter_top inverter1 (
-        `ifdef USE_POWER_PINS
-        .VDD  (VDD),
-        .VSS  (VSS),
-        `endif
-        .vin1 (inv1_din1),
-        .vin2 (inv1_din2),
-        .vin3 (inv1_din3),
-        .vin4 (inv1_din4),
-        .vout1(inv1_dout1),
-        .vout2(inv1_dout2),
-        .vout3(inv1_dout3),
-        .vout4(inv1_dout4)
+endmodule
+
+// Latch-based clock gate. Synthesis maps it to the PDK's integrated clock-gating cell, so the
+// enable can change at any time without a glitch on the gated clock.
+module dw_clkgate (
+    input  logic clk_i,
+    input  logic en_i,
+    output logic gclk_o
+);
+`ifdef SYNTHESIS
+    sg13g2_lgcp_1 i_icg (
+        .CLK  (clk_i),
+        .GATE (en_i),
+        .GCLK (gclk_o)
     );
-    // ======================================================
-
-    // ======================================================
-    // Inverter 2 (analog macro)
-    // ======================================================
-    `ifdef USE_POWER_PINS
-    wire vss_tie = VSS;
-    `else
-    wire vss_tie = 1'b0;
-    `endif
-
-    wire inv2_vout1;
-    wire inv2_vout2;
-
-    inverter_top inverter2 (
-        `ifdef USE_POWER_PINS
-        .VDD  (VDD),
-        .VSS  (VSS),
-        `endif
-        .vin1 (inv2_vin1),
-        .vin2 (inv2_vin2),
-        .vin3 (vss_tie),
-        .vin4 (vss_tie),
-        .vout1(inv2_vout1),
-        .vout2(inv2_vout2),
-        .vout3(vss_tie),
-        .vout4(vss_tie)
-    );
-    // ======================================================
-
-    // ======================================================
-    // 1024 x 32 SRAM (digital macro)
-    // ======================================================
-    logic [31:0] sram_0_out;
-
-    RM_IHPSG13_1P_1024x32_c2_bm_bist sram_0 (
-        .A_CLK  (clk),
-        .A_MEN  (1'b1),
-        .A_WEN  (1'b0),
-        .A_REN  (1'b1),
-        .A_ADDR ('0),
-        .A_DIN  ('0),
-        .A_DLY  (1'b1), // tie high!
-        .A_DOUT (sram_0_out),
-        .A_BM   ('0),
-
-        // Built-in self test port
-        .A_BIST_CLK   ('0),
-        .A_BIST_EN    ('0),
-        .A_BIST_MEN   ('0),
-        .A_BIST_WEN   ('0),
-        .A_BIST_REN   ('0),
-        .A_BIST_ADDR  ('0),
-        .A_BIST_DIN   ('0),
-        .A_BIST_BM    ('0)
-    );
-    // ======================================================
-
-    // ======================================================
-    // Output Assignments
-    // ======================================================
-    // Digital outputs
-    // Counter 1
-    assign output_out[0]  = counter1_value[0];
-    assign output_out[1]  = counter1_value[1];
-    assign output_out[2]  = counter1_value[2];
-    assign output_out[3]  = counter1_value[3];
-
-    // Counter 2
-    assign output_out[4]  = counter2_value[0];
-    assign output_out[5]  = counter2_value[1];
-    assign output_out[6]  = counter2_value[2];
-    assign output_out[7]  = counter2_value[3];
-    assign output_out[8]  = counter2_value[4];
-    assign output_out[9]  = counter2_value[5];
-    assign output_out[10] = counter2_value[6];
-    assign output_out[11] = counter2_value[7];
-
-    // Inverter 1
-    assign output_out[12] = inv1_dout1;
-    assign output_out[13] = inv1_dout2;
-    assign output_out[14] = inv1_dout3;
-    assign output_out[15] = inv1_dout4;
-
-    // SRAM
-    // Reduce the 32-bit SRAM output to a single bit by computing the parity.
-    // output_out[16] = 1 when an odd number of bits in sram_0_out are 1.
-    // output_out[16] = 0 when an even number of bits in sram_0_out are 1.
-    assign output_out[16] = ^sram_0_out;
-
-    // Digital bidirectionals (output side)
-    // Bidir output enable: drive when `enable` is high (counter visible),
-    // float as input when low (so external stimuli can drive inverter1).
-    assign bidir_out[0] = counter1_value[4];
-	assign bidir_oe[0]  = enable;
-
-    assign bidir_out[1] = counter1_value[5];
-	assign bidir_oe[1]  = enable;
-
-    assign bidir_out[2] = counter1_value[6];
-	assign bidir_oe[2]  = enable;
-
-    assign bidir_out[3] = counter1_value[7];
-	assign bidir_oe[3]  = enable;
-
-    // Analog outputs
-    assign analog_padbare[2] = inv2_vout1;
-    assign analog_padbare[3] = inv2_vout2;
-    // ======================================================
+`else
+    logic en_latched;
+    always_latch begin
+        if (!clk_i) en_latched = en_i;
+    end
+    assign gclk_o = clk_i & en_latched;
+`endif
 endmodule
 
 `default_nettype wire

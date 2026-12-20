@@ -60,21 +60,17 @@ set clk_core_output_ports [get_ports {
 
 set_output_delay $output_delay_value -clock $clocks $clk_core_output_ports
 
-# Bidirectional pads
-set clk_core_inout_ports [get_ports { 
-	bidir_PAD[*]
-}] 
-
-set_input_delay -min 0 -clock $clocks $clk_core_inout_ports
-set_input_delay -max $input_delay_value -clock $clocks $clk_core_inout_ports
-set_output_delay $output_delay_value -clock $clocks $clk_core_inout_ports
+# output_PAD[0] is mic_clk, a gated copy of the clock for the microphone, not data
+set_false_path -to [get_ports {output_PAD[0]}]
 
 set cap_load [expr $::env(OUTPUT_CAP_LOAD) / 1000.0]
 puts "\[INFO] Setting load to: $cap_load"
 set_load $cap_load [all_outputs]
 
-puts "\[INFO] Setting clock uncertainty to: $::env(CLOCK_UNCERTAINTY_CONSTRAINT)"
-set_clock_uncertainty $::env(CLOCK_UNCERTAINTY_CONSTRAINT) $clocks
+puts "\[INFO] Setting clock uncertainty to: $::env(CLOCK_UNCERTAINTY_CONSTRAINT) (setup), 0.1 (hold)"
+# Jitter cancels in a same-edge hold check, so hold uses 0.1 ns, the same as the macro sign-off SDC
+set_clock_uncertainty -setup $::env(CLOCK_UNCERTAINTY_CONSTRAINT) $clocks
+set_clock_uncertainty -hold 0.1 $clocks
 
 puts "\[INFO] Setting clock transition to: $::env(CLOCK_TRANSITION_CONSTRAINT)"
 set_clock_transition $::env(CLOCK_TRANSITION_CONSTRAINT) $clocks

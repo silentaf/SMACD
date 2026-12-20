@@ -53,15 +53,15 @@ One clock domain at 1.024 MHz for the whole chip. Blocks that are idle are clock
 | 10 | `spi_cs_n` | in | |
 | 11 | `spi_mosi` | in | |
 | 12 | `spi_miso` | out | high impedance is not needed (single device), driven low when idle |
-| 13 | `wake` | out | high while a target keyword is detected, cleared by a status read |
+| 13 | `wake` | out | high while the wake interrupt is pending, cleared by writing 1 to `IRQ[17]` (Tier 1, held low in Tier 0) |
 | 14 | `irq` | out | level, any enabled interrupt |
 | 15 | `frame` | out | one-cycle pulse per 16 ms frame (debug, measures the frame rate) |
 | 16 | `test_mode` | in | 0 = microphone input, 1 = PCM samples written over SPI (bypasses PDM and CIC) |
 | 17 to 20 | VDD, VSS, IOVDD, IOVSS | supply | second supply set |
 | 21 to 28 | `dbg[7:0]` | out | debug bus selected by `DBG_SEL` (features, PCM, state), 0 after reset |
-| 29 to 32 | spare | | tied off or used for supply pads after the pad-ring analysis in T16 |
+| 29 to 32 | VDD, VSS, IOVDD, IOVSS | supply | third supply set |
 
-Exact pad positions follow in T16. Supply pad count is checked against the IR-drop report there.
+Pad positions, pad instances and die sides are in [pinout.md](pinout.md). All outputs use the 4 mA pad driver.
 
 ## SPI protocol (T08)
 

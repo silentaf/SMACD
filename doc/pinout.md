@@ -1,136 +1,85 @@
 # Chip Pinout
 
-This document lists every bondpad of the chip together with the top-level `deltawake_top` port it is attached to and the role it plays inside the core. The padframe layout is **8 pads per side, 32 bondpads total**.
+Every bondpad of the DeltaWake chip, the `deltawake_top` port it is attached to, and its role inside the core. The padframe has **8 pads per side, 32 bondpads in total**, bonded one-to-one into a QFN-32.
 
-Order convention:
-- `PAD_WEST` / `PAD_EAST`: **bottom → top**
-- `PAD_NORTH` / `PAD_SOUTH`: **left → right**
-
-Same convention as the four `PAD_*` lists in [config.yaml](../flow/librelane/config.yaml).
+Order convention, the same as the four `PAD_*` lists in [config.yaml](../flow/librelane/config.yaml):
+- `PAD_WEST` / `PAD_EAST`: bottom to top
+- `PAD_NORTH` / `PAD_SOUTH`: left to right
 
 Related documents:
 - Floorplan: [floorplan.md](floorplan.md)
 - Specifications: [specifications.md](specifications.md)
+- Architecture and register map: [deltawake_architecture.md](deltawake_architecture.md)
+- Bond plan: [packaging/config.yaml](../packaging/config.yaml) (`PINOUT`)
 
 
 ## Top-level ports
 
 Defined in [deltawake_top.sv](../rtl/deltawake_top.sv):
 
-| Top-level port    | Direction | Width                 | Role                                            |
-| ----------------- | --------- | --------------------- | ----------------------------------------------- |
-| `IOVDD`           | inout     | 1                     | I/O supply (3.3 V), under `USE_POWER_PINS`      |
-| `IOVSS`           | inout     | 1                     | I/O ground, under `USE_POWER_PINS`              |
-| `VDD`             | inout     | 1                     | Core supply (1.5 V), under `USE_POWER_PINS`     |
-| `VSS`             | inout     | 1                     | Core ground, under `USE_POWER_PINS`             |
-| `clk_PAD`         | inout     | 1                     | main clock                                      |
-| `rst_n_PAD`       | inout     | 1                     | active-low reset                                |
-| `input_PAD[0]`    | inout     | `NUM_INPUT_PADS=1`    | global enable                                   |
-| `output_PAD[16:0]`| inout     | `NUM_OUTPUT_PADS=17`  | digital outputs (counters, inverter1, SRAM)     |
-| `bidir_PAD[3:0]`  | inout     | `NUM_BIDIR_PADS=4`    | counter1 MSB nibble / inverter1 vin1..vin4      |
-| `analog_PAD[3:0]` | inout     | `NUM_ANALOG_PADS=4`   | inverter2 analog channels 1 and 2               |
+| Top-level port | Direction | Width | Role |
+|---|---|---|---|
+| `clk_PAD` | in | 1 | 1.024 MHz system clock, also the microphone clock source |
+| `rst_n_PAD` | in | 1 | active-low reset, asynchronous assert, synchronous release |
+| `input_PAD` | in | 5 | digital inputs, see below |
+| `output_PAD` | out | 13 | digital outputs (4 mA pad drivers), see below |
+| `VDD`, `VSS` | supply | 3 pads each | 1.2 V core |
+| `IOVDD`, `IOVSS` | supply | 3 pads each | 3.3 V I/O |
 
-The `output_PAD` bit-to-role mapping is fixed inside [deltawake_core.sv](../rtl/deltawake_core.sv):
+Bit assignment, set in [deltawake_core.sv](../rtl/deltawake_core.sv):
 
-| `output_PAD` bit | Source signal                                            |
-| ---------------- | ---------------------------------------------------------|
-| `[3:0]`          | `counter1_value[3:0]` (counter1 LSB nibble)              |
-| `[11:4]`         | `counter2_value[7:0]` (full 8-bit counter2 value)        |
-| `[15:12]`        | `inverter1.vout1..vout4` (digital inverter outputs)      |
-| `[16]`           | `^sram_0_out` (parity / XOR-reduction of `A_DOUT[31:0]`) |
-
-
-## Pad-count overview
-
-| Category                | Count | Pads                                                                       |
-| ----------------------- | ----- | -------------------------------------------------------------------------- |
-| Clock                   | 1     | `clk_PAD`                                                                  |
-| Reset (active-low)      | 1     | `rst_n_PAD`                                                                |
-| Enable                  | 1     | `input_PAD[0]`                                                             |
-| I/O supply              | 1     | `IOVDD`                                                                    |
-| I/O ground              | 1     | `IOVSS`                                                                    |
-| Core supply             | 1     | `VDD`                                                                      |
-| Core ground             | 1     | `VSS`                                                                      |
-| Digital outputs         | 17    | 4 × counter1[3:0] + 8 × counter2[7:0] + 4 × inverter1.vout + 1 × SRAM XOR  |
-| Digital bidir           | 4     | counter1[7:4] / inverter1.vin1..vin4                                       |
-| Analog                  | 4     | inverter2.vin1, vin2 (padres) + inverter2.vout1, vout2 (padbare)           |
-| **Total**               | **32**|                                                                            |
+| Port bit | Signal | Notes |
+|---|---|---|
+| `input_PAD[0]` | `pdm_data` | microphone data, sampled on the rising edge of `clk` |
+| `input_PAD[1]` | `test_mode` | 0 = microphone, 1 = PCM samples written over SPI |
+| `input_PAD[2]` | `spi_sck` | SPI mode 0, at most `clk`/8 |
+| `input_PAD[3]` | `spi_cs_n` | |
+| `input_PAD[4]` | `spi_mosi` | |
+| `output_PAD[0]` | `mic_clk` | gated copy of `clk` (latch-based clock gate), off after reset, on with `CTRL[3]` |
+| `output_PAD[1]` | `spi_miso` | |
+| `output_PAD[2]` | `wake` | keyword detected (Tier 1), held low in Tier 0 |
+| `output_PAD[3]` | `irq` | level, any enabled interrupt |
+| `output_PAD[4]` | `frame` | one-cycle pulse per 16 ms frame |
+| `output_PAD[12:5]` | `dbg[7:0]` | debug bus selected by `DBG_SEL`, 0 after reset |
 
 
-## Location overview
+## Pad table
 
-| Side  | Pad count | Function                                                                  |
-| ----- | --------- | ------------------------------------------------------------------------- |
-| West  | 8         | clk, rst_n, enable, IOVDD/IOVSS, VDD/VSS, SRAM output                     |
-| North | 8         | `counter1_value[3:0]` outputs + `counter1_value[7:4]` / inv1.vin bidir    |
-| South | 8         | `counter2_value[7:0]` outputs                                             |
-| East  | 8         | inverter2 analog ch1/ch2 (4 pads), inverter1 dout1..dout4 (4 pads)        |
+| QFN pin | Side | Pad instance | Port | Signal |
+|---|---|---|---|---|
+| 1 | West | `clk_pad` | `clk_PAD` | clk |
+| 2 | West | `rst_n_pad` | `rst_n_PAD` | rst_n |
+| 3 | West | `g_inputs[0].input_pad` | `input_PAD[0]` | pdm_data |
+| 4 | West | `g_iovdd_pads[0].iovdd_pad` | `IOVDD` | I/O supply |
+| 5 | West | `g_iovss_pads[0].iovss_pad` | `IOVSS` | I/O ground |
+| 6 | West | `g_vdd_pads[0].vdd_pad` | `VDD` | core supply |
+| 7 | West | `g_vss_pads[0].vss_pad` | `VSS` | core ground |
+| 8 | West | `g_outputs[0].output_pad` | `output_PAD[0]` | mic_clk |
+| 9 | South | `g_inputs[2].input_pad` | `input_PAD[2]` | spi_sck |
+| 10 | South | `g_inputs[3].input_pad` | `input_PAD[3]` | spi_cs_n |
+| 11 | South | `g_inputs[4].input_pad` | `input_PAD[4]` | spi_mosi |
+| 12 | South | `g_outputs[1].output_pad` | `output_PAD[1]` | spi_miso |
+| 13 | South | `g_outputs[2].output_pad` | `output_PAD[2]` | wake |
+| 14 | South | `g_outputs[3].output_pad` | `output_PAD[3]` | irq |
+| 15 | South | `g_outputs[4].output_pad` | `output_PAD[4]` | frame |
+| 16 | South | `g_inputs[1].input_pad` | `input_PAD[1]` | test_mode |
+| 17 | East | `g_vdd_pads[1].vdd_pad` | `VDD` | core supply |
+| 18 | East | `g_vss_pads[1].vss_pad` | `VSS` | core ground |
+| 19 | East | `g_iovdd_pads[1].iovdd_pad` | `IOVDD` | I/O supply |
+| 20 | East | `g_iovss_pads[1].iovss_pad` | `IOVSS` | I/O ground |
+| 21 | East | `g_outputs[5].output_pad` | `output_PAD[5]` | dbg[0] |
+| 22 | East | `g_outputs[6].output_pad` | `output_PAD[6]` | dbg[1] |
+| 23 | East | `g_outputs[7].output_pad` | `output_PAD[7]` | dbg[2] |
+| 24 | East | `g_outputs[8].output_pad` | `output_PAD[8]` | dbg[3] |
+| 25 | North | `g_outputs[9].output_pad` | `output_PAD[9]` | dbg[4] |
+| 26 | North | `g_outputs[10].output_pad` | `output_PAD[10]` | dbg[5] |
+| 27 | North | `g_outputs[11].output_pad` | `output_PAD[11]` | dbg[6] |
+| 28 | North | `g_outputs[12].output_pad` | `output_PAD[12]` | dbg[7] |
+| 29 | North | `g_vdd_pads[2].vdd_pad` | `VDD` | core supply |
+| 30 | North | `g_vss_pads[2].vss_pad` | `VSS` | core ground |
+| 31 | North | `g_iovdd_pads[2].iovdd_pad` | `IOVDD` | I/O supply |
+| 32 | North | `g_iovss_pads[2].iovss_pad` | `IOVSS` | I/O ground |
 
+QFN pins run counter-clockwise from pin 1 at the top of the west side. On the die this means the west list is pins 8 to 1 (bottom to top), the south list pins 9 to 16, the east list pins 17 to 24, and the north list pins 32 to 25 (left to right).
 
-## West (bottom → top)
-
-| # | Top-level port      | Pad-cell instance         | Type            | Direction | Domain | Role                                            |
-| - | ------------------- | ------------------------- | --------------- | --------- | ------ | ----------------------------------------------- |
-| 1 | `output_PAD[16]`    | `g_outputs[16].output_pad`  | digital         | out       | 1.5 V  | XOR-reduced SRAM `A_DOUT[31:0]` (`sram_0_out`)  |
-| 2 | `VSS`               | `g_vss_pads[0].vss_pad`     | power           | inout     | gnd    | core ground (VSS)                               |
-| 3 | `VDD`               | `g_vdd_pads[0].vdd_pad`     | power           | inout     | 1.5 V  | core supply (VDD)                               |
-| 4 | `IOVSS`             | `g_iovss_pads[0].iovss_pad` | power           | inout     | gnd    | I/O ground (IOVSS / IOGND)                      |
-| 5 | `IOVDD`             | `g_iovdd_pads[0].iovdd_pad` | power           | inout     | 3.3 V  | I/O supply (IOVDD)                              |
-| 6 | `input_PAD[0]`      | `g_inputs[0].input_pad`     | digital         | in        | 1.5 V  | global `enable` (gates counters and bidir mode) |
-| 7 | `rst_n_PAD`         | `rst_n_pad`               | digital         | in        | 1.5 V  | active-low synchronous reset                    |
-| 8 | `clk_PAD`           | `clk_pad`                 | digital         | in        | 1.5 V  | main clock (50 MHz)                             |
-
-
-## North (left → right)
-
-| # | Top-level port    | Pad-cell instance         | Type            | Direction | Role                                                                       |
-| - | ----------------- | ------------------------- | --------------- | --------- | -------------------------------------------------------------------------- |
-| 1 | `output_PAD[0]`   | `g_outputs[0].output_pad`   | digital         | out       | `counter1_value[0]` (LSB)                                                  |
-| 2 | `output_PAD[1]`   | `g_outputs[1].output_pad`   | digital         | out       | `counter1_value[1]`                                                        |
-| 3 | `output_PAD[2]`   | `g_outputs[2].output_pad`   | digital         | out       | `counter1_value[2]`                                                        |
-| 4 | `output_PAD[3]`   | `g_outputs[3].output_pad`   | digital         | out       | `counter1_value[3]`                                                        |
-| 5 | `bidir_PAD[0]`    | `g_bidirs[0].bidir_pad`     | digital         | bidir     | `counter1_value[4]` (out, when `enable=1`) / `inverter1.vin1` (in)         |
-| 6 | `bidir_PAD[1]`    | `g_bidirs[1].bidir_pad`     | digital         | bidir     | `counter1_value[5]` (out, when `enable=1`) / `inverter1.vin2` (in)         |
-| 7 | `bidir_PAD[2]`    | `g_bidirs[2].bidir_pad`     | digital         | bidir     | `counter1_value[6]` (out, when `enable=1`) / `inverter1.vin3` (in)         |
-| 8 | `bidir_PAD[3]`    | `g_bidirs[3].bidir_pad`     | digital         | bidir     | `counter1_value[7]` (MSB) (out, when `enable=1`) / `inverter1.vin4` (in)   |
-
-`bidir_oe[i]` is wired to `input_PAD[0]`, i.e. the bidir pads are **outputs when `enable = 1`** (counter1's MSB nibble visible externally) and **inputs when `enable = 0`** (external stimuli drive inverter1's `vin1..vin4`).
-
-
-## South (left → right)
-
-| # | Top-level port    | Pad-cell instance         | Type            | Direction | Role                                  |
-| - | ----------------- | ------------------------- | --------------- | --------- | ------------------------------------- |
-| 1 | `output_PAD[4]`   | `g_outputs[4].output_pad`   | digital         | out       | `counter2_value[0]` (LSB)             |
-| 2 | `output_PAD[5]`   | `g_outputs[5].output_pad`   | digital         | out       | `counter2_value[1]`                   |
-| 3 | `output_PAD[6]`   | `g_outputs[6].output_pad`   | digital         | out       | `counter2_value[2]`                   |
-| 4 | `output_PAD[7]`   | `g_outputs[7].output_pad`   | digital         | out       | `counter2_value[3]`                   |
-| 5 | `output_PAD[8]`   | `g_outputs[8].output_pad`   | digital         | out       | `counter2_value[4]`                   |
-| 6 | `output_PAD[9]`   | `g_outputs[9].output_pad`   | digital         | out       | `counter2_value[5]`                   |
-| 7 | `output_PAD[10]`  | `g_outputs[10].output_pad`  | digital         | out       | `counter2_value[6]`                   |
-| 8 | `output_PAD[11]`  | `g_outputs[11].output_pad`  | digital         | out       | `counter2_value[7]` (MSB)             |
-
-
-## East (bottom → top)
-
-| # | Top-level port    | Pad-cell instance         | Type            | Direction | Role                                                        |
-| - | ----------------- | ------------------------- | --------------- | --------- | ----------------------------------------------------------- |
-| 1 | `analog_PAD[0]`   | `g_analogs[0].analog_pad`   | analog          | inout     | `inverter2.vin1`  (channel 1 input,  routed via `padres`)   |
-| 2 | `analog_PAD[1]`   | `g_analogs[1].analog_pad`   | analog          | inout     | `inverter2.vin2`  (channel 2 input,  routed via `padres`)   |
-| 3 | `analog_PAD[2]`   | `g_analogs[2].analog_pad`   | analog          | inout     | `inverter2.vout1` (channel 1 output, routed via `padbare`)  |
-| 4 | `analog_PAD[3]`   | `g_analogs[3].analog_pad`   | analog          | inout     | `inverter2.vout2` (channel 2 output, routed via `padbare`)  |
-| 5 | `output_PAD[12]`  | `g_outputs[12].output_pad`  | digital         | out       | `inverter1.vout1`                                           |
-| 6 | `output_PAD[13]`  | `g_outputs[13].output_pad`  | digital         | out       | `inverter1.vout2`                                           |
-| 7 | `output_PAD[14]`  | `g_outputs[14].output_pad`  | digital         | out       | `inverter1.vout3`                                           |
-| 8 | `output_PAD[15]`  | `g_outputs[15].output_pad`  | digital         | out       | `inverter1.vout4`                                           |
-
-`inverter2` has four channels in total. Only **channels 1 and 2** are exposed off-chip. Channels 3 and 4 have `vin3`, `vout3`, `vin4`, `vout4` tied to `VSS` inside [deltawake_core.sv](../rtl/deltawake_core.sv).
-
-The `sg13g2_IOPadAnalog` cell exposes two internal nodes per pad:
-
-| Net      | Path through pad cell                          | Use case                                                  |
-| -------- | ---------------------------------------------- | --------------------------------------------------------- |
-| `padres` | Via the pad's **secondary** ESD resistor       | Input signals: the series resistor limits ESD current and protects sensitive gate oxides |
-| `padbare` | **Direct** connection to the pad metal (only primary ESD diodes present) | Output signals: bypasses the resistor to minimise parasitic RC and signal distortion |
-
-`inverter2.vin1/vin2` are connected to `analog_PADRES[0:1]` (through the resistor) and `inverter2.vout1/vout2` are driven onto `analog_PADBARE[2:3]` (direct connection). In [deltawake_core.sv](../rtl/deltawake_core.sv), these appear as the corresponding core nets `analog_padres[0:1]` and `analog_padbare[2:3]`.
+The three supply sets sit on the west, east and north sides, so each side of the core ring is fed from a nearby pad pair. The audio-related pins (clk, pdm_data, mic_clk) are grouped on the west side next to one supply set, and are listed as guarded wires in the bond plan.

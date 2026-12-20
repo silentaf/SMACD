@@ -185,10 +185,9 @@ sim-view-xschem: ## Plot Xschem simulation results (usage: make sim-view-xschem 
 	SHOW_PLOTS=1 python3 $(SIM_PLOT_DIR)/$(SCRIPT).py
 .PHONY: sim-view-xschem
 
-sim-all: ## Simulate the chip (RTL/GL cocotb + GL Xschem)
+sim-all: ## Simulate the chip (RTL and gate-level cocotb)
 	$(MAKE) sim-rtl-cocotb
 	$(MAKE) sim-gl-cocotb
-	$(MAKE) sim-gl-xschem
 .PHONY: sim-all
 # ================================================================================================
 
@@ -295,17 +294,16 @@ build-logos: ## Build the logos in ip/sg13g2_ip__jku/ and ip/sg13g2_ip__jku_name
 	@$(MAKE) -C $(IP_DIR)/sg13g2_ip__jku_names all
 .PHONY: build-logos
 
-build-counter: ## Build the counter macro
-	@$(MAKE) -C $(MACROS_DIR)/counter all
-.PHONY: build-counter
+build-frontend: ## Build the dw_frontend macro (lint, LibreLane with Magic and KLayout DRC, copy final views, simulations)
+	@$(MAKE) -C $(MACROS_DIR)/dw_frontend lint-verilog-all
+	@$(MAKE) -C $(MACROS_DIR)/dw_frontend librelane
+	@$(MAKE) -C $(MACROS_DIR)/dw_frontend copy-final
+	@$(MAKE) -C $(MACROS_DIR)/dw_frontend sim-rtl-cocotb
+	@$(MAKE) -C $(MACROS_DIR)/dw_frontend sim-gl-cocotb
+.PHONY: build-frontend
 
-build-inverter: ## Build the inverter macro
-	@$(MAKE) -C $(MACROS_DIR)/inverter all
-.PHONY: build-inverter
-
-build-macros: ## Build all enabled macros (counter and inverter)
-	$(MAKE) build-counter
-	$(MAKE) build-inverter
+build-macros: ## Build all enabled macros (dw_frontend)
+	$(MAKE) build-frontend
 .PHONY: build-macros
 
 # Adds the chip logo and fill structures to the final GDS.
@@ -329,7 +327,6 @@ build-top: ## Build the chip (LibreLane, copy reports/GDS/netlist/render, add lo
 build-all: ## Build the bondpad, logos, macros and the chip top-level
 	$(MAKE) init-submodules
 	$(MAKE) build-bondpad
-	$(MAKE) build-logos
 	$(MAKE) build-macros
 	$(MAKE) build-top
 .PHONY: build-all
@@ -535,32 +532,20 @@ release: ## Copy the gds, netlist files and chip renders to the release folder (
 
 # Regression Target
 regression: ## Regression test target for IIC-OSIC-TOOLS
-# 	Analog macro: inverter (Xschem + CACE + DRC/LVS/PEX + build-top)
-	$(MAKE) -C $(MACROS_DIR)/inverter sim-xschem TB=inverter_tb_dc_vout
-# 	ONE CACE run: the lightweight AC VDD sweep (no Monte-Carlo) to keep runtime short.
-	cd $(MACROS_DIR)/inverter/verification/cace && cace inverter.yaml -p ac_params && rm -rf _runs _docs netlist
-# 	KLayout & Magic DRC, LVS and PEX of the inverter_top cell.
-	$(MAKE) -C $(MACROS_DIR)/inverter klayout-verify CELL=inverter_top
-	$(MAKE) -C $(MACROS_DIR)/inverter magic-verify CELL=inverter_top
-	$(MAKE) -C $(MACROS_DIR)/inverter build-top
-
-# 	Digital macro: counter (Verilator, Icarus, cocotb, yosys/FPGA, LibreLane, xspice)
-	$(MAKE) -C $(MACROS_DIR)/counter lint-verilog-all
-	$(MAKE) -C $(MACROS_DIR)/counter sim-rtl-verilog
-	$(MAKE) -C $(MACROS_DIR)/counter sim-rtl-cocotb
-	$(MAKE) -C $(MACROS_DIR)/counter build-fpga
-# 	librelane-magicdrc: full RTL-to-GDS. KLayout DRC skipped for runtime.
-	$(MAKE) -C $(MACROS_DIR)/counter librelane-magicdrc
-	$(MAKE) -C $(MACROS_DIR)/counter copy-final
-# 	Gate-level flows that depend on the LibreLane outputs above.
-	$(MAKE) -C $(MACROS_DIR)/counter sim-gl-cocotb
-	$(MAKE) -C $(MACROS_DIR)/counter generate-xspice
-	$(MAKE) -C $(MACROS_DIR)/counter sim-gl-xschem
+# 	Golden model unit tests (needs numpy, scipy and torch in the container Python)
+#	$(MAKE) -C model test PYTHON=python3
+# 	Digital macro: dw_frontend (Verilator lint, Icarus, cocotb, LibreLane with Magic DRC, gate-level cocotb)
+	$(MAKE) -C $(MACROS_DIR)/dw_frontend lint-verilog-all
+	$(MAKE) -C $(MACROS_DIR)/dw_frontend sim-rtl-verilog
+	$(MAKE) -C $(MACROS_DIR)/dw_frontend sim-rtl-cocotb
+	$(MAKE) -C $(MACROS_DIR)/dw_frontend librelane-magicdrc
+	$(MAKE) -C $(MACROS_DIR)/dw_frontend copy-final
+	$(MAKE) -C $(MACROS_DIR)/dw_frontend sim-gl-cocotb
 
 # 	Top-level assembly
 	$(MAKE) init-submodules
 	$(MAKE) build-bondpad
-	$(MAKE) -C $(IP_DIR)/sg13g2_ip__jku all
+	$(MAKE) sim-rtl-cocotb
 # 	librelane-nodrc: full RTL-to-GDS. DRC is skipped for runtime.
 	$(MAKE) librelane-nodrc
 .PHONY: regression
@@ -587,9 +572,6 @@ clean: ## Delete all generated chip top-level files and folders (LibreLane runs,
 clean-all: ## Delete all generated files of the chip top-level, the IPs and the macros
 	$(MAKE) clean
 	$(MAKE) -C $(IP_DIR)/sg13g2_ip__bondpad_70x70 clean
-	$(MAKE) -C $(IP_DIR)/sg13g2_ip__jku clean
-	$(MAKE) -C $(IP_DIR)/sg13g2_ip__jku_names clean
-	$(MAKE) -C $(MACROS_DIR)/counter clean
-	$(MAKE) -C $(MACROS_DIR)/inverter clean
+	$(MAKE) -C $(MACROS_DIR)/dw_frontend clean
 .PHONY: clean-all
 # ================================================================================================
