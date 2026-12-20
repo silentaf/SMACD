@@ -1,0 +1,145 @@
+[*]
+[*] GTKWave Analyzer v4.0.0-prealpha (7d7b4db) (w)1999-2022 BSI
+[*] Mon May 11 19:08:14 2026
+[*]
+[dumpfile] "/foss/designs/ihp-sg13g2-ams-chip-template/testbenches/cocotb/sim_build/deltawake_top.fst"
+[dumpfile_mtime] "Mon May 11 18:59:16 2026"
+[dumpfile_size] 4475
+[savefile] "/foss/designs/ihp-sg13g2-ams-chip-template/testbenches/cocotb/deltawake_top_tb.gtkw"
+[timestart] 0
+[size] 1920 1252
+[pos] -1 -1
+*-29.930702 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+[markername] AA
+[markername] BB
+[markername] CC
+[markername] DD
+[markername] EE
+[markername] FF
+[markername] GG
+[markername] HH
+[markername] II
+[markername] JJ
+[markername] KK
+[markername] LL
+[markername] MM
+[markername] NN
+[markername] OO
+[markername] PP
+[markername] QQ
+[markername] RR
+[markername] SS
+[markername] TT
+[markername] UU
+[markername] VV
+[markername] WW
+[markername] XX
+[markername] YY
+[markername] ZZ
+[treeopen] deltawake_top.
+[sst_width] 297
+[signals_width] 181
+[sst_expanded] 1
+[sst_vpaned_height] 495
+@200
+-CONSTANTS
+@24
+deltawake_top.NUM_IOVDD_PADS
+deltawake_top.NUM_IOVSS_PADS
+deltawake_top.NUM_VDD_PADS
+deltawake_top.NUM_VSS_PADS
+deltawake_top.NUM_INPUT_PADS
+@c00024
+deltawake_top.NUM_BIDIR_PADS
+@28
+(0)deltawake_top.NUM_BIDIR_PADS
+(1)deltawake_top.NUM_BIDIR_PADS
+(2)deltawake_top.NUM_BIDIR_PADS
+(3)deltawake_top.NUM_BIDIR_PADS
+(4)deltawake_top.NUM_BIDIR_PADS
+(5)deltawake_top.NUM_BIDIR_PADS
+(6)deltawake_top.NUM_BIDIR_PADS
+(7)deltawake_top.NUM_BIDIR_PADS
+(8)deltawake_top.NUM_BIDIR_PADS
+(9)deltawake_top.NUM_BIDIR_PADS
+(10)deltawake_top.NUM_BIDIR_PADS
+(11)deltawake_top.NUM_BIDIR_PADS
+(12)deltawake_top.NUM_BIDIR_PADS
+(13)deltawake_top.NUM_BIDIR_PADS
+(14)deltawake_top.NUM_BIDIR_PADS
+(15)deltawake_top.NUM_BIDIR_PADS
+(16)deltawake_top.NUM_BIDIR_PADS
+(17)deltawake_top.NUM_BIDIR_PADS
+(18)deltawake_top.NUM_BIDIR_PADS
+(19)deltawake_top.NUM_BIDIR_PADS
+(20)deltawake_top.NUM_BIDIR_PADS
+(21)deltawake_top.NUM_BIDIR_PADS
+(22)deltawake_top.NUM_BIDIR_PADS
+(23)deltawake_top.NUM_BIDIR_PADS
+(24)deltawake_top.NUM_BIDIR_PADS
+(25)deltawake_top.NUM_BIDIR_PADS
+(26)deltawake_top.NUM_BIDIR_PADS
+(27)deltawake_top.NUM_BIDIR_PADS
+(28)deltawake_top.NUM_BIDIR_PADS
+(29)deltawake_top.NUM_BIDIR_PADS
+(30)deltawake_top.NUM_BIDIR_PADS
+(31)deltawake_top.NUM_BIDIR_PADS
+@1401204
+-group_end
+@24
+deltawake_top.NUM_OUTPUT_PADS
+deltawake_top.NUM_ANALOG_PADS
+@200
+-INPUTS
+@28
+deltawake_top.clk_PAD
+deltawake_top.rst_n_PAD
+deltawake_top.input_PAD
+@200
+-BIDIRS
+@800024
+deltawake_top.bidir_PAD[3:0]
+@28
+(0)deltawake_top.bidir_PAD[3:0]
+(1)deltawake_top.bidir_PAD[3:0]
+(2)deltawake_top.bidir_PAD[3:0]
+(3)deltawake_top.bidir_PAD[3:0]
+@1001204
+-group_end
+@200
+-OUTPUTS
+@800024
+deltawake_top.output_PAD[16:0]
+@28
+(0)deltawake_top.output_PAD[16:0]
+(1)deltawake_top.output_PAD[16:0]
+(2)deltawake_top.output_PAD[16:0]
+(3)deltawake_top.output_PAD[16:0]
+(4)deltawake_top.output_PAD[16:0]
+(5)deltawake_top.output_PAD[16:0]
+(6)deltawake_top.output_PAD[16:0]
+(7)deltawake_top.output_PAD[16:0]
+(8)deltawake_top.output_PAD[16:0]
+(9)deltawake_top.output_PAD[16:0]
+(10)deltawake_top.output_PAD[16:0]
+(11)deltawake_top.output_PAD[16:0]
+(12)deltawake_top.output_PAD[16:0]
+(13)deltawake_top.output_PAD[16:0]
+(14)deltawake_top.output_PAD[16:0]
+(15)deltawake_top.output_PAD[16:0]
+(16)deltawake_top.output_PAD[16:0]
+@1001204
+-group_end
+@200
+-ANALOG
+@800022
+deltawake_top.analog_PAD[3:0]
+@28
+(0)deltawake_top.analog_PAD[3:0]
+(1)deltawake_top.analog_PAD[3:0]
+(2)deltawake_top.analog_PAD[3:0]
+(3)deltawake_top.analog_PAD[3:0]
+@1001200
+-group_end
+[pattern_trace] 1
+[pattern_trace] 0

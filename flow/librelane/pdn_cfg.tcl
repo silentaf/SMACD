@@ -204,7 +204,7 @@ add_pdn_connect \
 # Note: within an inverter's power ring no top-level TM1 or TM2 power rails are routed.
 define_pdn_grid \
     -macro \
-    -instances "i_chip_core.inverter1 i_chip_core.inverter2" \
+    -instances "i_deltawake_core.inverter1 i_deltawake_core.inverter2" \
     -name inverter_top \
     -starts_with POWER \
     -halo "$::env(PDN_HORIZONTAL_HALO) $::env(PDN_VERTICAL_HALO)"
@@ -225,7 +225,7 @@ add_pdn_connect \
 # Use the "NS" pattern below for instances at orientation N or S.
 define_pdn_grid \
     -macro \
-    -instances "i_chip_core.sram_0" \
+    -instances "i_deltawake_core.sram_0" \
     -name sram_NS \
     -starts_with POWER
 
@@ -251,7 +251,7 @@ add_pdn_connect \
 # define_pdn_grid \
 #     -macro \
 #     -instances "\
-#     i_chip_core.sram_0" \
+#     i_deltawake_core.sram_0" \
 #     -name sram_WE \
 #     -starts_with POWER
 

@@ -13,14 +13,6 @@ __pycache__/
 runs/
 backups/
 sim_build/
-# template-only
-/tutorial/.quarto/
-/tutorial/_site/
-/tutorial/index.pdf
-/tutorial/fig/*.pdf
-/tutorial/fig/**/*.pdf
-/doc/ihp-structure-proposals/gen_structure.py
-# /template-only
 /flow/artistic
 /flow/final
 /schematic/xschem/simulations
@@ -33,3 +25,6 @@ sim_build/
 /macros/*/testbenches/xschem/simulations
 /macros/*/flow/final
 /macros/*/fpga/*/build/
+/model/build/
+.pytest_cache/
+/model/runs/

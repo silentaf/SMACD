@@ -1,0 +1,80 @@
+# DeltaWake task list
+
+SMACD 2027 Open-Source Design Challenge. Paper and public repository due 19 Feb 2027.
+
+Owners: A = Aman, B = RTL teammate, C = physical-design teammate. Solo means all A, and the realistic scope is M0 to M3 plus part of M4.
+
+Status keys: `[x]` done, `[~]` in progress, `[ ]` open.
+
+## M0: setup and learning, 21 to 27 Dec
+
+- [ ] T00 Buy a PDM MEMS microphone breakout (for example MP34DT01 or SPH0641 based) and jumper wires. No Pico needed: the Zynq ARM is the host.
+
+- [x] T01 Pull IIC-OSIC-TOOLS `2026.12`, clone the JKU template, run `make regression` from a clean clone (C). Passes after two local fixes, see `doc/upstream.md`. Next: file the two upstream issues.
+- [ ] T02 Take your own small module through full-chip DRC/LVS in the template (C)
+- [~] T03 Repo created from the template with `make project NAME=deltawake`, licences, CI (A). Not committed yet. No GitHub remote yet.
+- [ ] T04 Mentor meeting with Dr. Acharya: chip recipient at SVNIT, lab instruments, teammates, travel funding (A)
+- [x] T05 Python environment with CUDA PyTorch, Speech Commands v2 downloaded, floating-point baseline (A). GRU-64 on bit-exact chip features: 92.5% test, 93.0% val, 12 classes, 16.5k parameters.
+
+## M1: golden model and spec freeze, 28 Dec to 3 Jan
+
+- [~] T06 Bit-exact fixed-point model of PDM, CIC, IIR bank, log and framing (`model/dwmodel`) (A). Tier 0 done, 16 tests pass. Delta-GRU integer model still to write after T07.
+- [~] T07 Delta-GRU trained with quantization-aware training, accuracy versus skip-rate curve (A). Sweep done in fake-quant float (8-bit weights, hard activations): theta 0.1 gives 91.8% test with 4.0x fewer MACs. Next: integer model, check that it matches the fake-quant result.
+- [ ] T08 Freeze `doc/deltawake_architecture.md`, the register map and the pin map (A, B, C)
+- [ ] T09 Gate G1: T02 done and model at about 88% or better, else shrink the GRU or the channel count. Accuracy part met (91.8%), T02 open.
+
+## M2: Tier 0 RTL, 4 to 10 Jan
+
+- [ ] T10 PDM receiver and CIC decimator, cocotb tests bit-exact against the golden model (B)
+- [ ] T11 Time-shared IIR bank, log energy and framing, tests (B)
+- [ ] T12 SPI slave, register file, interrupt, Tier 0 top level, tests (B)
+- [ ] T13 SymbiYosys checks on the SPI slave and register file (B)
+- [ ] T14 Tier 0 on the PYNQ-Z2 with a real PDM mic, compare features with the golden model (A). Two builds: DUT alone with openXC7 (open flow, also targets the Zybo Z7), and the test harness with Vivado, where the Zynq ARM running PYNQ Python is the SPI host and loads weights. Audio replay path: codec line-in, I2S, a sigma-delta modulator in the PL, the DUT PDM input.
+
+## M3: Tier 0 hardened, the valid entry, 11 to 17 Jan
+
+- [ ] T15 SDC constraints, LibreLane hardening, STA clean at all corners (C)
+- [ ] T16 Pad-ring pin-out, full-chip DRC/LVS clean (C)
+- [ ] T17 Gate-level simulation with SDF passes the same tests (B)
+- [ ] T18 Tag v0.1, first README, `make reproduce-tier0` (A)
+- [ ] T19 Gate G2: everything else waits until Tier 0 is clean
+
+## M4: Tier 1 delta-GRU, 18 Jan to 1 Feb
+
+- [ ] T20 Delta encoder: thresholds and memory of the last sent value (A)
+- [ ] T21 Column-wise weight fetch from SRAM, accumulators, hard-sigmoid and hard-tanh, state update (A)
+- [ ] T22 Output layer, argmax, wake logic, weight loading over SPI (A, B)
+- [ ] T23 SRAM macro behavioural model, then integration of the real macros (C)
+- [ ] T24 cocotb bit-exact on hundreds of clips, random and corner-case tests (B)
+- [ ] T25 Formal checks on the GRU controller state machine (B)
+- [ ] T26 Tier 1 on the PYNQ-Z2 (block RAM in place of SRAM), test-set replay and live demo video (A)
+
+## M5: full-chip sign-off, 2 to 8 Feb
+
+- [ ] T27 Floorplan with SRAM macros, power grid, timing closure, antenna, fill (C)
+- [ ] T28 Full-chip DRC/LVS clean, SRAM as black box, documented (C)
+- [ ] T29 Post-layout gate-level simulation of a subset matches the golden model (B)
+- [ ] T30 Power from switching activity, speech versus silence, energy per decision versus skip rate (A)
+- [ ] T31 Optional: DRC against the SG13CMOS5L template (C)
+- [ ] T32 Freeze GDS, tag v1.0-rc. Gate G3: else submit Tier 0 with the fallback title
+
+## M6: paper and reproducibility, 9 to 17 Feb
+
+- [ ] T33 `make reproduce` regenerates every figure and table (A)
+- [ ] T34 CI badges, container tag and PDK commit pinned (A)
+- [ ] T35 README: design, tools, PDK commit, claimed results, manual steps, known gaps (A)
+- [ ] T36 Four-page IEEE paper, mentor review around 10 Feb (A)
+- [ ] T37 Fresh-clone test on a second machine (B)
+- [ ] T38 Submit on EasyChair ("Open-source Design Challenge") by 17 Feb, tag v1.0-submission (A)
+
+## After submission
+
+- [ ] T39 22 Feb to 26 Mar: answer repository-check issues, keep the tag stable, Tier 2 (custom keyword) on a branch
+- [ ] T40 9 Apr, if accepted: visa appointment, invitation letter, registration, funds
+- [ ] T41 30 Apr: camera-ready, Zenodo DOI for the frozen repository
+- [ ] T42 14 to 17 Jun: present in Seville (slides plus PYNQ demo video)
+
+## Before tapeout (from `make project`)
+
+- [ ] T43 Replace the template identity on the die: `ip/sg13g2_ip__jku_names/logo/jku_names.png`, `flow/logo/deltawake_logo_mono.png`, `ip/sg13g2_ip__jku/logo/jku_logo.png`
+- [ ] T44 Ask the chairs whether template files under `Apache-2.0 WITH SHL-2.1` are acceptable next to our Apache-2.0 files

@@ -7,8 +7,8 @@ This repo is the ihp-sg13g2 AMS template or a chip started from it. Items marked
 ## Repository layout
 
 - `Makefile`: the chip flow. `make` alone runs `make help`, which lists every target from its `## ` comment and explains the variables (`CELL`, `EXT_MODE`, `DRC_LEVEL`, `TB`, `SCRIPT`, `VERSION` and more).
-- `rtl/chip_top.sv` (pad ring) and `rtl/chip_core.sv` (macro instances and glue logic).
-- `flow/librelane/`: `config.yaml`, `chip_top.sdc` and `pdn_cfg.tcl` of the chip LibreLane run. `flow/artistic` is a git submodule (ArtistIC logo tool), fetched by `make init-submodules`.
+- `rtl/deltawake_top.sv` (pad ring) and `rtl/deltawake_core.sv` (macro instances and glue logic).
+- `flow/librelane/`: `config.yaml`, `deltawake_top.sdc` and `pdn_cfg.tcl` of the chip LibreLane run. `flow/artistic` is a git submodule (ArtistIC logo tool), fetched by `make init-submodules`.
 - `macros/<name>/`: one hard macro per folder with its own `Makefile` (`help`, `all`, `clean`, PDK guard) and `README.md`. The chip reads the committed views in `macros/<name>/final/`.
 - `macros/counter/` (template, digital): `rtl/`, `flow/librelane/`, `fpga/`, `testbenches/{verilog,cocotb,xschem}/`, hardened with LibreLane.
 - `macros/inverter/` (template, analog): `schematic/xschem/`, `layout/`, `testbenches/xschem/`, `verification/cace/`, verified with KLayout and Magic.
@@ -17,9 +17,6 @@ This repo is the ihp-sg13g2 AMS template or a chip started from it. Items marked
 - `schematic/xschem/`, `testbenches/xschem/`, `testbenches/cocotb/`: chip schematic, symbols and testbenches. Every folder holding schematics has its own `xschemrc`, see "Xschem Configuration" in `README.md`.
 - `layout/`, `netlist/`, `verification/`, `render/img/`: build outputs, committed. `packaging/` holds `config.yaml` and `scripts/run_bondplan.py` for `make bondplan` plus their committed outputs. `release/v.<VERSION>/` holds published versions.
 - `doc/`: hand-maintained `specifications.md`, `pinout.md` and `floorplan.md` plus tool and PDK notes. A number changed in `flow/librelane/config.yaml`, `rtl/` or `packaging/config.yaml` is mirrored there.
-<!-- template-only -->
-- `tutorial/` (template): the Quarto tutorial, `make -C tutorial` renders it locally.
-<!-- /template-only -->
 
 ## Environment and PDK
 
@@ -33,12 +30,12 @@ This repo is the ihp-sg13g2 AMS template or a chip started from it. Items marked
 
 ```sh
 make help                          # targets and variables
-make all                           # build-all, magic-drc of chip_top and chip_top_logo_fill, sim-all, bondplan
+make all                           # build-all, magic-drc of deltawake_top and deltawake_top_logo_fill, sim-all, bondplan
 make build-all                     # submodules, bondpad, logos, macros, build-top
 make build-top                     # librelane-nodrc, copy reports/GDS/netlists/render, add-logo-fill, render-gds
 make sim-rtl-cocotb                # chip RTL simulation (cocotb on Icarus Verilog)
 make sim-all                       # RTL and gate-level cocotb, gate-level Xschem/ngspice
-make klayout-drc-regular           # full KLayout DRC of layout/chip_top_logo_fill.gds.gz
+make klayout-drc-regular           # full KLayout DRC of layout/deltawake_top_logo_fill.gds.gz
 make klayout-verify CELL=<cell>    # KLayout DRC, LVS and PEX of layout/<cell>.gds.gz
 make magic-verify CELL=<cell>      # Magic DRC, Magic/Netgen LVS and Magic PEX
 make regression                    # the CI smoke test
@@ -62,9 +59,6 @@ make -C macros/inverter all                 # KLayout and Magic DRC/LVS/PEX, LEF
 - A new target that does not read the PDK goes into `PDK_FREE_GOALS`, every other target inherits the guard.
 - Verification and simulation targets take `CELL=<cell>` (default `TOP`) to work on a subcell.
 - New macro: run `make macro FROM=<macro> NAME=<name>` in `macros/` (`NAME` is a lowercase identifier), then register it in every place listed under "Register the Macro at the Chip Top-Level" in `macros/README.md`. There is no central macro list. `.gitignore` and `REUSE.toml` already cover `macros/*/`.
-<!-- template-only -->
-- New chip: `make project NAME=<name>` (`scripts/new_project.py`) deletes the template-only paths listed at the top of the script, deletes every block between `template-only` markers, renames `chip_top`, `chip_core` and `chip_logo` to `<name>_top`, `<name>_core` and `<name>_logo`, and then deletes itself. The markers are `<!-- template-only -->` and `<!-- /template-only -->` in Markdown, `# template-only` and `# /template-only` in the `Makefile`, YAML, TOML and `.gitignore`, each on a line of its own. Text that only makes sense in the template goes between markers, and a new template-only file or folder goes into `TEMPLATE_ONLY_PATHS` in the script.
-<!-- /template-only -->
 - RTL is SystemVerilog. Each file starts with the SPDX lines and a `// Description:` comment. Modules sit between `` `default_nettype none `` and `` `default_nettype wire ``, and macro RTL also has an include guard (`` `ifndef __COUNTER_TOP__ ``).
 - Shared constants are `` `define `` macros in `rtl/constants.sv` of the digital macro, not a package, because Yosys 0.64 cannot parse `import pkg::*` in a module header. That file compiles first.
 - A digital macro lists its RTL files in four places: `MODULES_SYNTH` and `MODULES_SIM` in its `Makefile`, `VERILOG_FILES` in `flow/librelane/config.yaml`, `DUT_SRCS` in `fpga/dut.mk` and `sources` in `testbenches/cocotb/<TOP>_tb.py`. Keep them in step.
@@ -77,24 +71,18 @@ make -C macros/inverter all                 # KLayout and Magic DRC/LVS/PEX, LEF
 
 - Every new source file (SystemVerilog, Python, shell, Makefile, `.mk`, YAML, Tcl, SDC, workflow) starts with two lines in its own comment syntax, after the shebang if there is one: `SPDX-FileCopyrightText: <year> <holders>` and `SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1`. Copy them from a neighboring file of the same kind.
 - Files that cannot carry a comment (GDS, netlists, Xschem files, figures, reports, the root Markdown files) are annotated by path in `REUSE.toml`. A new one outside the existing globs needs an entry there.
-- Third-party files keep their original copyright and license (last section of `REUSE.toml`, for example `ip/sg13g2_io_custom/**`). A file adapted from one adds this repo's holders to its existing copyright line, as `flow/librelane/chip_top.sdc` does.
+- Third-party files keep their original copyright and license (last section of `REUSE.toml`, for example `ip/sg13g2_io_custom/**`). A file adapted from one adds this repo's holders to its existing copyright line, as `flow/librelane/deltawake_top.sdc` does.
 
 ## CI
 
 - `.github/workflows/license-check.yml`: `reuse lint` on every push and pull request to `main`.
-<!-- template-only -->
-- The `project-check` job of `license-check.yml` runs `make project NAME=demo FORCE=1` on the checkout and `reuse lint` on the result, so that a change to the template that breaks the target fails in CI.
-<!-- /template-only -->
 - `.github/workflows/regression.yml`: `make regression` in `hpretl/iic-osic-tools:latest` with `PDK=ihp-sg13g2`, on every push to `main` and on manual dispatch. It is a tool and flow smoke test with DRC skipped in the chip LibreLane run, not a sign-off. Logs go to the `regression-logs` artifact.
-<!-- template-only -->
-- `.github/workflows/quarto-publish.yml` (template): renders `tutorial/` and publishes it to `gh-pages` on every push to `main`. It installs `tutorial/requirements.txt`, so keep that file while the workflow exists.
-<!-- /template-only -->
 
 ## Do not break
 
 - Run `make clean` or `make clean-all` only when asked. Most of what they delete is committed, and the LibreLane runs in `flow/librelane/runs/` are not tracked at all.
 - Never hand-edit generated files: the top-level `layout/`, `netlist/` and `verification/`, and per macro `final/`, `netlist/` and `*_pex.sym`. Rerun the target that writes them. Leave `release/` alone, it holds published versions.
-- Renaming `TOP` in `Makefile` also needs the `chip_top` file names in `REUSE.toml`. `make add-logo-fill` and `make bondplan` pass `TOP` to `scripts/add_logo_fill.sh` and `packaging/scripts/run_bondplan.py`, so never hard-code the name in either.
+- Renaming `TOP` in `Makefile` also needs the `deltawake_top` file names in `REUSE.toml`. `make add-logo-fill` and `make bondplan` pass `TOP` to `scripts/add_logo_fill.sh` and `packaging/scripts/run_bondplan.py`, so never hard-code the name in either.
 - The `Makefile` reads `PACKAGE_NAME:` from `packaging/config.yaml` with `sed`, so keep it a plain `key: value` line.
 
 ## Writing style

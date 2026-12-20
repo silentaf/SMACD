@@ -1,0 +1,6 @@
+numpy>=2.0
+scipy>=1.14
+matplotlib>=3.9
+pytest>=8.0
+tqdm>=4.66
+# PyTorch is installed separately from the CUDA index, see model/README.md

@@ -1,6 +1,6 @@
 # Chip Pinout
 
-This document lists every bondpad of the chip together with the top-level `chip_top` port it is attached to and the role it plays inside the core. The padframe layout is **8 pads per side, 32 bondpads total**.
+This document lists every bondpad of the chip together with the top-level `deltawake_top` port it is attached to and the role it plays inside the core. The padframe layout is **8 pads per side, 32 bondpads total**.
 
 Order convention:
 - `PAD_WEST` / `PAD_EAST`: **bottom → top**
@@ -15,7 +15,7 @@ Related documents:
 
 ## Top-level ports
 
-Defined in [chip_top.sv](../rtl/chip_top.sv):
+Defined in [deltawake_top.sv](../rtl/deltawake_top.sv):
 
 | Top-level port    | Direction | Width                 | Role                                            |
 | ----------------- | --------- | --------------------- | ----------------------------------------------- |
@@ -30,7 +30,7 @@ Defined in [chip_top.sv](../rtl/chip_top.sv):
 | `bidir_PAD[3:0]`  | inout     | `NUM_BIDIR_PADS=4`    | counter1 MSB nibble / inverter1 vin1..vin4      |
 | `analog_PAD[3:0]` | inout     | `NUM_ANALOG_PADS=4`   | inverter2 analog channels 1 and 2               |
 
-The `output_PAD` bit-to-role mapping is fixed inside [chip_core.sv](../rtl/chip_core.sv):
+The `output_PAD` bit-to-role mapping is fixed inside [deltawake_core.sv](../rtl/deltawake_core.sv):
 
 | `output_PAD` bit | Source signal                                            |
 | ---------------- | ---------------------------------------------------------|
@@ -124,7 +124,7 @@ The `output_PAD` bit-to-role mapping is fixed inside [chip_core.sv](../rtl/chip_
 | 7 | `output_PAD[14]`  | `g_outputs[14].output_pad`  | digital         | out       | `inverter1.vout3`                                           |
 | 8 | `output_PAD[15]`  | `g_outputs[15].output_pad`  | digital         | out       | `inverter1.vout4`                                           |
 
-`inverter2` has four channels in total. Only **channels 1 and 2** are exposed off-chip. Channels 3 and 4 have `vin3`, `vout3`, `vin4`, `vout4` tied to `VSS` inside [chip_core.sv](../rtl/chip_core.sv).
+`inverter2` has four channels in total. Only **channels 1 and 2** are exposed off-chip. Channels 3 and 4 have `vin3`, `vout3`, `vin4`, `vout4` tied to `VSS` inside [deltawake_core.sv](../rtl/deltawake_core.sv).
 
 The `sg13g2_IOPadAnalog` cell exposes two internal nodes per pad:
 
@@ -133,4 +133,4 @@ The `sg13g2_IOPadAnalog` cell exposes two internal nodes per pad:
 | `padres` | Via the pad's **secondary** ESD resistor       | Input signals: the series resistor limits ESD current and protects sensitive gate oxides |
 | `padbare` | **Direct** connection to the pad metal (only primary ESD diodes present) | Output signals: bypasses the resistor to minimise parasitic RC and signal distortion |
 
-`inverter2.vin1/vin2` are connected to `analog_PADRES[0:1]` (through the resistor) and `inverter2.vout1/vout2` are driven onto `analog_PADBARE[2:3]` (direct connection). In [chip_core.sv](../rtl/chip_core.sv), these appear as the corresponding core nets `analog_padres[0:1]` and `analog_padbare[2:3]`.
+`inverter2.vin1/vin2` are connected to `analog_PADRES[0:1]` (through the resistor) and `inverter2.vout1/vout2` are driven onto `analog_PADBARE[2:3]` (direct connection). In [deltawake_core.sv](../rtl/deltawake_core.sv), these appear as the corresponding core nets `analog_padres[0:1]` and `analog_padbare[2:3]`.

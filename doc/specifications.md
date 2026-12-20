@@ -10,14 +10,14 @@ Related documents:
 
 | Topic                    | File                                                                                |
 | ------------------------ | ----------------------------------------------------------------------------------- |
-| Padframe generation      | [rtl/chip_top.sv](../rtl/chip_top.sv)                                               |
-| Top-level assembly       | [rtl/chip_core.sv](../rtl/chip_core.sv)                                             |
+| Padframe generation      | [rtl/deltawake_top.sv](../rtl/deltawake_top.sv)                                               |
+| Top-level assembly       | [rtl/deltawake_core.sv](../rtl/deltawake_core.sv)                                             |
 | Padframe / pin lists     | [flow/librelane/config.yaml](../flow/librelane/config.yaml) (`PAD_*` arrays)        |
 | Macro placement          | [flow/librelane/config.yaml](../flow/librelane/config.yaml) (`MACROS`)              |
 | Power-distribution rules | [flow/librelane/pdn_cfg.tcl](../flow/librelane/pdn_cfg.tcl)                         |
-| Timing constraints       | [flow/librelane/chip_top.sdc](../flow/librelane/chip_top.sdc)                       |
-| Cocotb testbench         | [testbenches/cocotb/chip_top_tb.py](../testbenches/cocotb/chip_top_tb.py)           |
-| Xschem mixed-signal TB   | [testbenches/xschem/chip_top_tb_tran.sch](../testbenches/xschem/chip_top_tb_tran.sch) |
+| Timing constraints       | [flow/librelane/deltawake_top.sdc](../flow/librelane/deltawake_top.sdc)                       |
+| Cocotb testbench         | [testbenches/cocotb/deltawake_top_tb.py](../testbenches/cocotb/deltawake_top_tb.py)           |
+| Xschem mixed-signal TB   | [testbenches/xschem/deltawake_top_tb_tran.sch](../testbenches/xschem/deltawake_top_tb_tran.sch) |
 | Build automation         | [Makefile](../Makefile) (see `make help`)                                           |
 
 ## Overview
@@ -39,7 +39,7 @@ Related documents:
 
 ## Padframe layout (8 × 8 = 32 pads)
 
-The padframe uses the generic top-level port names defined in [chip_top.sv](../rtl/chip_top.sv). The mapping of bit indices to roles is in [chip_core.sv](../rtl/chip_core.sv).
+The padframe uses the generic top-level port names defined in [deltawake_top.sv](../rtl/deltawake_top.sv). The mapping of bit indices to roles is in [deltawake_core.sv](../rtl/deltawake_core.sv).
 
 | Side  | Pads (bottom→top / left→right)                                                                                                       |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------ |
@@ -66,7 +66,7 @@ Exact coordinates, the floorplan diagram and overlap rules are in [floorplan.md]
 
 ### Global enable
 
-`input_PAD[0]` (also named `enable` inside [chip_core.sv](../rtl/chip_core.sv)) is the chip global enable signal. It gates:
+`input_PAD[0]` (also named `enable` inside [deltawake_core.sv](../rtl/deltawake_core.sv)) is the chip global enable signal. It gates:
 
 - the counters' `enable_i` input,
 - all four bidirectional pad output enables (`bidir_oe[3:0]`).
@@ -111,13 +111,13 @@ Two test modes are therefore possible:
 | `analog_PAD[2]`| `inverter2.vout1` (channel 1 output, via `padbare`) |
 | `analog_PAD[3]`| `inverter2.vout2` (channel 2 output, via `padbare`) |
 
-Channels 3 and 4 (`vin3`, `vout3`, `vin4`, `vout4`) are tied to `VSS` inside [chip_core.sv](../rtl/chip_core.sv) and are not bonded out.
+Channels 3 and 4 (`vin3`, `vout3`, `vin4`, `vout4`) are tied to `VSS` inside [deltawake_core.sv](../rtl/deltawake_core.sv) and are not bonded out.
 
 The `padres` path goes through the IO pad's secondary ESD resistor. The `padbare` path bypasses it (lower parasitics, used for the output signals). The corresponding nets are listed in `RSZ_DONT_TOUCH_LIST` in [config.yaml](../flow/librelane/config.yaml) so the resizer leaves them alone, and the `DRT_ASSIGN_NDR` regex applies the wider `NDR_analog` non-default rule to them during detailed routing.
 
 ### SRAM
 
-The `RM_IHPSG13_1P_1024x32_c2_bm_bist` macro is wired up for a simple read-only demonstration in [chip_core.sv](../rtl/chip_core.sv):
+The `RM_IHPSG13_1P_1024x32_c2_bm_bist` macro is wired up for a simple read-only demonstration in [deltawake_core.sv](../rtl/deltawake_core.sv):
 
 | Port              | Value / connection                                                  |
 | ----------------- | ------------------------------------------------------------------- |
