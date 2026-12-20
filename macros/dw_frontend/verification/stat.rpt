@@ -1,0 +1,63 @@
+166. Printing statistics.
+
+=== dw_frontend_top ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+    26725        - wires
+    26732        - wire bits
+     3017        - public wires
+     3024        - public wire bits
+       12        - ports
+       19        - port bits
+    26725 3.83E+05 cells
+      317 4.03E+03   sg13g2_a21o_1
+        4   58.061   sg13g2_a21o_2
+     1814 1.65E+04   sg13g2_a21oi_1
+       21  304.819   sg13g2_a21oi_2
+      375   5443.2   sg13g2_a221oi_1
+      543  5890.79   sg13g2_a22oi_1
+      351 3.18E+03   sg13g2_and2_1
+      103 1.31E+03   sg13g2_and3_1
+       15  190.512   sg13g2_and3_2
+       85 1.23E+03   sg13g2_and4_1
+     2379 1.73E+04   sg13g2_buf_1
+       12   544.32   sg13g2_buf_16
+      507  4.6E+03   sg13g2_buf_2
+      322 4.67E+03   sg13g2_buf_4
+      208 4.91E+03   sg13g2_buf_8
+     3012 1.48E+05   sg13g2_dfrbpq_1
+        1   14.515   sg13g2_dlygate4sd2_1
+      341 1.86E+03   sg13g2_inv_1
+        6   43.546   sg13g2_inv_2
+        1   10.886   sg13g2_inv_4
+      575  10432.8   sg13g2_mux2_1
+      594 2.26E+04   sg13g2_mux4_1
+     2910 2.11E+04   sg13g2_nand2_1
+        8   87.091   sg13g2_nand2_2
+      404 3.67E+03   sg13g2_nand2b_1
+        3   43.546   sg13g2_nand2b_2
+     2158 1.96E+04   sg13g2_nand3_1
+       60  762.048   sg13g2_nand3b_1
+      214  2329.69   sg13g2_nand4_1
+     1946 1.41E+04   sg13g2_nor2_1
+       25   272.16   sg13g2_nor2_2
+      186 1.69E+03   sg13g2_nor2b_1
+        1   12.701   sg13g2_nor2b_2
+      486 4.41E+03   sg13g2_nor3_1
+       17  277.603   sg13g2_nor3_2
+      162 1.76E+03   sg13g2_nor4_1
+       17  370.138   sg13g2_nor4_2
+     2300  20865.6   sg13g2_o21ai_1
+      163 1.48E+03   sg13g2_or2_1
+       95 1.21E+03   sg13g2_or3_1
+       63  914.458   sg13g2_or4_1
+        1    16.33   sg13g2_or4_2
+     3011 2.19E+04   sg13g2_tiehi
+      661 9.59E+03   sg13g2_xnor2_1
+      248  3599.77   sg13g2_xor2_1
+
+   Chip area for module '\dw_frontend_top': 382660.021800
+     of which used for sequential elements: 147554.265600 (38.56%)
+

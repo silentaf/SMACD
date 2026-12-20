@@ -2,7 +2,7 @@
 
 The keyword classifier of DeltaWake: a delta-GRU with 16 inputs, 64 hidden units and 12 classes, with 8-bit weights in SRAM. It is bit-exact with the integer model [`model/dwmodel/gru_int.py`](../../model/dwmodel/gru_int.py).
 
-Status (2026-12-21): the engine `rtl/dw_gru_core.sv` is written and verified in simulation. The wrapper with the SRAM macros, the register interface and the decision-window controller are not written yet, and the macro is not hardened. `flow/librelane/` and `fpga/` are still the copies made by `make macro` and are not usable yet.
+Status (2026-12-21): the engine `rtl/dw_gru_core.sv` and the wrapper `rtl/dw_gru_top.sv` (SRAM macros, GRU registers, ring buffer, energy trigger, decision window) are written and verified in simulation. The macro is not hardened yet and not in the chip. `flow/librelane/` and `fpga/` are still the copies made by `make macro` and are not usable yet.
 
 ## Engine
 
@@ -13,6 +13,19 @@ Status (2026-12-21): the engine `rtl/dw_gru_core.sv` is written and verified in 
 | Cycles per frame step | 4400 (27 % of the 16384-cycle frame at 1.024 MHz), independent of sparsity |
 | Weight reads per frame, trained model, test clips | 25 % of dense |
 | Area after synthesis (Yosys, typical corner, memories excluded) | 0.26 mm², 18.0k cells, 1986 flip-flops |
+
+## Wrapper
+
+`dw_gru_top` adds the memories and the control around the engine:
+
+| Part | Implementation |
+|---|---|
+| Weights | SRAM A and B, `RM_IHPSG13_1P_2048x32_c2_bm_bist` each (bus 0x1000 and 0x1800) |
+| Output layer, ring buffer | SRAM C, `RM_IHPSG13_1P_256x32_c2_bm_bist` (bus 0x2000): output layer at words 0 to 194, 8 frames of features at words 200 to 231 |
+| Pre-activation memories | SRAM M, `RM_IHPSG13_1P_64x64_c2_bm_bist`, engine only |
+| Registers | `WAKE_CFG`, `DELTA_TH`, `WINDOW`, `VAD_CFG`, `OFFSET`, `SCORE`, `RESULT`, `DELTA_CNT` (map in `doc/deltawake_architecture.md`) |
+
+Decision window: every frame goes into the ring buffer. After `VAD_CFG[19:16]` consecutive frames whose energy (sum of feature minus offset) is above `VAD_CFG[15:0]`, the engine is reset and fed up to 6 frames from before the trigger, then the live frames, `WINDOW[7:0]` frames in total. It then decides once, and `wake_o` pulses when the best class is in the `WAKE_CFG` mask with at least the set margin. The bus reaches the SRAMs only while the GRU is off. Reset defaults (trigger level 200, 3 frames, 6 pre-trigger frames) come from the stream evaluation in `model/scripts/eval_stream.py`.
 
 ## Verification
 
@@ -25,4 +38,10 @@ Status (2026-12-21): the engine `rtl/dw_gru_core.sv` is written and verified in 
 ```sh
 ../../scripts/in_container.sh make lint-verilog-all
 ../../scripts/in_container.sh make sim-rtl-cocotb          # 6 clips, GRU_CLIPS=24 for all
+```
+
+`testbenches/cocotb/unit/test_dw_gru_top.py` runs `dw_gru_top` with the IHP SRAM behavioural models (`FUNCTIONAL`): register and SRAM access over the bus, then a full window on a stream of silence, a test clip and silence. The trigger frame, the pre-trigger frames, the scores, the decision, the delta counts and the wake pulse must match `IntGru` and a Python copy of the window rules.
+
+```sh
+cd testbenches/cocotb/unit && ../../../../../scripts/in_container.sh python3 test_dw_gru_top.py
 ```
