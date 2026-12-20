@@ -18,9 +18,9 @@ Status keys: `[x]` done, `[~]` in progress, `[ ]` open.
 
 ## M1: golden model and spec freeze, 28 Dec to 3 Jan
 
-- [~] T06 Bit-exact fixed-point model of PDM, CIC, IIR bank, log and framing (`model/dwmodel`) (A). Tier 0 done, 16 tests pass. Delta-GRU integer model still to write after T07.
-- [~] T07 Delta-GRU trained with quantization-aware training, accuracy versus skip-rate curve (A). Sweep done in fake-quant float (8-bit weights, hard activations): theta 0.1 gives 91.8% test with 4.0x fewer MACs. Next: integer model, check that it matches the fake-quant result.
-- [ ] T08 Freeze `doc/deltawake_architecture.md`, the register map and the pin map (A, B, C)
+- [~] T06 Bit-exact fixed-point model of PDM, CIC, IIR bank, log and framing (`model/dwmodel`) (A). Tier 0 and integer delta-GRU done, 19 tests pass. Golden vectors for the GRU still to add to `gen_vectors.py`.
+- [~] T07 Delta-GRU trained with quantization-aware training, accuracy versus skip-rate curve (A). Sweep done in fake-quant float (8-bit weights, hard activations): theta 0.1 gives 91.8% test with 4.0x fewer MACs. Integer model `dwmodel/gru_int.py`: 91.5% test, 97.6% prediction agreement with fake quant. Next: accuracy with simulated energy triggers in place of aligned 1 s clips.
+- [x] T08 Freeze `doc/deltawake_architecture.md`, the register map and the pin map (A, B, C). Done 2026-12-20: 2x 2048x32 + 1x 256x32 SRAM, energy-triggered 1 s decision window, die about 2.0 x 2.0 mm. Review with the team before RTL starts.
 - [ ] T09 Gate G1: T02 done and model at about 88% or better, else shrink the GRU or the channel count. Accuracy part met (91.8%), T02 open.
 
 ## M2: Tier 0 RTL, 4 to 10 Jan

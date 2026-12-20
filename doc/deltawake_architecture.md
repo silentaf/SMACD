@@ -1,4 +1,4 @@
-# DeltaWake architecture (draft, frozen by 3 Jan 2027)
+# DeltaWake architecture (interfaces frozen 2026-12-20, T08)
 
 DeltaWake is an always-on keyword-spotting chip in IHP SG13G2. A PDM MEMS microphone connects directly to it, and a wake pin rises when one of the trained keywords is heard. The bit-exact reference for every block is the Python golden model in [`model/dwmodel`](../model/dwmodel). The numbers below come from [`model/dwmodel/spec.py`](../model/dwmodel/spec.py). Change them there first.
 
@@ -25,16 +25,78 @@ DeltaWake is an always-on keyword-spotting chip in IHP SG13G2. A PDM MEMS microp
 
 One clock domain at 1.024 MHz for the whole chip. Blocks that are idle are clock gated.
 
-## Interfaces (planned, about 20 pads)
+## Memory plan (T08)
 
-- `clk` (1.024 MHz in), `rst_n`, `pdm_data` (in)
-- SPI slave: `sck`, `cs_n`, `mosi`, `miso`
-- `wake` (out), `irq` (out), optional debug outputs
-- Supplies: VDD (core 1.2 V), VSS, IOVDD (3.3 V), IOVSS
+| Content | Bytes | Storage |
+|---|---|---|
+| Input weights W_x (3 x 64 x 16) | 3072 | SRAM A, 2048x32 |
+| Recurrent weights W_h (3 x 64 x 64) | 12288 | SRAM A (5120 B) and SRAM B, 2048x32 |
+| Gate biases (2 x 192) and output layer (12 x 64 + 12) | 1164 | SRAM B (rest) and SRAM C, 256x32 |
+| Total | 16524 | 17408 available |
 
-## Register map
+- SRAM A and B: `RM_IHPSG13_1P_2048x32_c2_bm_bist`, 416.64 x 626.70 µm each. SRAM C: `RM_IHPSG13_1P_256x32_c2_bm_bist`, 416.64 x 118.78 µm. Together 0.57 mm².
+- Weights are stored column by column: one input j or hidden unit k owns 192 consecutive bytes (48 words, all three gates), so a skipped delta skips 48 SRAM reads. Each 32-bit word feeds 4 multiply-accumulates.
+- The 4 x 64 pre-activation memories (4096 bits) are an option for `RM_IHPSG13_1P_64x64_c2_bm_bist` (784.48 x 64.36 µm) in place of 4096 flip-flops. Decide in M4 after a first synthesis.
+- Die: about 2.0 x 2.0 mm (4.0 mm², core about 1.27 x 1.27 mm with the template's 365 µm pad margin), fallback 2.2 x 2.2 mm (4.84 mm²). The 5 mm² limit includes the pad frame.
 
-To be written in T08. It covers filter coefficients, gain, GRU input offsets, delta thresholds, weight memory window, feature readout, class scores and status.
+## Pins (T08, QFN-32)
+
+| Pin | Signal | Dir | Notes |
+|---|---|---|---|
+| 1 | `clk` | in | 1.024 MHz, from the same oscillator as the microphone clock |
+| 2 | `rst_n` | in | active low, asynchronous assert, synchronous release |
+| 3 | `pdm_data` | in | microphone data, sampled on the rising edge of `clk` |
+| 4, 5 | IOVDD, IOVSS | supply | 3.3 V I/O |
+| 6, 7 | VDD, VSS | supply | 1.2 V core |
+| 8 | `mic_clk` | out | optional copy of `clk` for the microphone, off after reset (costs about 100 µW when on) |
+| 9 | `spi_sck` | in | SPI mode 0, at most `clk`/4 (256 kHz) |
+| 10 | `spi_cs_n` | in | |
+| 11 | `spi_mosi` | in | |
+| 12 | `spi_miso` | out | high impedance is not needed (single device), driven low when idle |
+| 13 | `wake` | out | high while a target keyword is detected, cleared by a status read |
+| 14 | `irq` | out | level, any enabled interrupt |
+| 15 | `frame` | out | one-cycle pulse per 16 ms frame (debug, measures the frame rate) |
+| 16 | `test_mode` | in | 0 = microphone input, 1 = PCM samples written over SPI (bypasses PDM and CIC) |
+| 17 to 20 | VDD, VSS, IOVDD, IOVSS | supply | second supply set |
+| 21 to 28 | `dbg[7:0]` | out | debug bus selected by `DBG_SEL` (features, PCM, state), 0 after reset |
+| 29 to 32 | spare | | tied off or used for supply pads after the pad-ring analysis in T16 |
+
+Exact pad positions follow in T16. Supply pad count is checked against the IR-drop report there.
+
+## SPI protocol (T08)
+
+All registers and memories are 32-bit words addressed by a 16-bit word address. The SPI slave oversamples `spi_sck` with `clk`, so there is one clock domain. A transaction is one command byte, two address bytes (MSB first), then data words, MSB first, with the address incrementing after every word.
+
+- `0x02` write: data words follow on MOSI
+- `0x03` read: 8 dummy clocks, then data words on MISO
+- Weight loading: 4352 words take about 0.6 s at 256 kHz, done once after power-up
+
+## Register map (T08, word addresses)
+
+| Address | Name | Access | Content |
+|---|---|---|---|
+| 0x0000 | `ID` | R | 0x44570001 ("DW", version 1) |
+| 0x0001 | `CTRL` | RW | [0] front end on, [1] GRU on, [2] soft reset, [3] `mic_clk` on, [7:4] PCM gain 0 to 8, [8] utterance reset on wake |
+| 0x0002 | `STATUS` | R | [15:0] frame counter, [16] new features, [17] wake, [18] GRU busy. Reading clears [16] and [17] |
+| 0x0003 | `IRQ` | RW | [1:0] enable (new features, wake), [17:16] pending, write 1 to clear |
+| 0x0004 | `WAKE_CFG` | RW | [11:0] target class mask, [31:16] minimum logit margin over the next class (Q.13) |
+| 0x0005 | `DELTA_TH` | RW | [7:0] input threshold TX (reset 3), [15:8] hidden threshold TH (reset 12) |
+| 0x0006 | `WINDOW` | RW | [7:0] frames per decision window (reset 62), [11:8] frames kept from before the trigger (reset 4) |
+| 0x0009 | `VAD_CFG` | RW | [15:0] trigger level for the sum of the 16 features minus `OFFSET` sum, [19:16] frames above level to trigger (reset 2) |
+| 0x0007 | `DBG_SEL` | RW | [3:0] debug bus source |
+| 0x0008 | `PCM_IN` | W | [15:0] one PCM sample in test mode |
+| 0x0010 to 0x002F | `COEF[c]` | RW | 2 words per channel: {a1, b}, {0, a2}, Q2.14 |
+| 0x0030 to 0x0033 | `OFFSET` | RW | 16 feature offsets, 4 per word (byte 0 = channel 4w) |
+| 0x0040 to 0x0043 | `FEAT` | R | latest 16 features, 4 per word |
+| 0x0050 to 0x0055 | `SCORE` | R | 12 logits, 2 per word, int16 after saturation |
+| 0x0056 | `RESULT` | R | [3:0] best class, [31:16] margin over the next class |
+| 0x1000 to 0x17FF | SRAM A | RW | weights, see memory plan |
+| 0x1800 to 0x1FFF | SRAM B | RW | weights |
+| 0x2000 to 0x20FF | SRAM C | RW | biases and output layer |
+
+Reset values of `COEF` and `OFFSET` are the defaults of the golden model, so the front end works without any SPI write.
+
+Decision window: the front end runs all the time and keeps the last 8 frames in a 128-byte ring buffer. The GRU is off in silence. When the summed log energy stays above `VAD_CFG` for the set number of frames, the GRU is reset, fed the `WINDOW[11:8]` buffered frames, then the live frames, up to `WINDOW[7:0]` frames in total (about 1 s). It decides once at the end and goes back to sleep. Each frame is processed once, so the cycle budget per frame is the same as for a free-running GRU, and silence costs no GRU work at all. This matches the training setup (1 s clips with time-shift augmentation). TASKS T07 must confirm the accuracy with simulated triggers on the test set.
 
 ## Targets
 
