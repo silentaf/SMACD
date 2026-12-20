@@ -49,7 +49,7 @@ One clock domain at 1.024 MHz for the whole chip. Blocks that are idle are clock
 | 4, 5 | IOVDD, IOVSS | supply | 3.3 V I/O |
 | 6, 7 | VDD, VSS | supply | 1.2 V core |
 | 8 | `mic_clk` | out | optional copy of `clk` for the microphone, off after reset (costs about 100 µW when on) |
-| 9 | `spi_sck` | in | SPI mode 0, at most `clk`/4 (256 kHz) |
+| 9 | `spi_sck` | in | SPI mode 0, at most `clk`/8 (128 kHz) |
 | 10 | `spi_cs_n` | in | |
 | 11 | `spi_mosi` | in | |
 | 12 | `spi_miso` | out | high impedance is not needed (single device), driven low when idle |
@@ -69,7 +69,7 @@ All registers and memories are 32-bit words addressed by a 16-bit word address. 
 
 - `0x02` write: data words follow on MOSI
 - `0x03` read: 8 dummy clocks, then data words on MISO
-- Weight loading: 4352 words take about 0.6 s at 256 kHz, done once after power-up
+- Weight loading: 4352 words take about 1.1 s at 128 kHz, done once after power-up
 
 ## Register map (T08, word addresses)
 
@@ -77,7 +77,7 @@ All registers and memories are 32-bit words addressed by a 16-bit word address. 
 |---|---|---|---|
 | 0x0000 | `ID` | R | 0x44570001 ("DW", version 1) |
 | 0x0001 | `CTRL` | RW | [0] front end on, [1] GRU on, [2] soft reset, [3] `mic_clk` on, [7:4] PCM gain 0 to 8, [8] utterance reset on wake |
-| 0x0002 | `STATUS` | R | [15:0] frame counter, [16] new features, [17] wake, [18] GRU busy. Reading clears [16] and [17] |
+| 0x0002 | `STATUS` | R | [15:0] frame counter, [17:16] copy of `IRQ` pending (new features, wake), [18] GRU busy. Flags clear only through `IRQ`, so burst reads have no side effects |
 | 0x0003 | `IRQ` | RW | [1:0] enable (new features, wake), [17:16] pending, write 1 to clear |
 | 0x0004 | `WAKE_CFG` | RW | [11:0] target class mask, [31:16] minimum logit margin over the next class (Q.13) |
 | 0x0005 | `DELTA_TH` | RW | [7:0] input threshold TX (reset 3), [15:8] hidden threshold TH (reset 12) |
