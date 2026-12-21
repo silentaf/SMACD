@@ -328,7 +328,7 @@ def deltawake_top_runner():
         sources += [pdk_root / pdk / "libs.ref" / scl / "verilog" / f"{scl}.v",
                     pdk_root / pdk / "libs.ref" / scl / "verilog" / "sg13g2_udp.v",
                     root_path / f"netlist/nl/{hdl_toplevel}.nl.v",
-                    fe / "final/nl/dw_frontend_top.nl.v"]
+                    fe / "final/nl/dw_frontend_top.nl.v"] + srams
     else:
         sources += [root_path / "rtl/deltawake_top.sv", root_path / "rtl/deltawake_core.sv"]
         sources += [fe / "rtl" / f for f in ("constants.sv", "dw_cic.sv", "dw_feat.sv", "dw_spi.sv",

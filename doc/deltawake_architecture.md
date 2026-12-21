@@ -10,7 +10,7 @@ DeltaWake is an always-on keyword-spotting chip in IHP SG13G2. A PDM MEMS microp
 4. Filterbank: 16 band-pass biquads, direct form I, shared numerator `x[n] - x[n-2]`, Q2.14 coefficients written over SPI, 24-bit state with 6 guard bits. Truncation with first-order error feedback (a 14-bit residual per channel) removes the rounding offset that the 100 Hz channel would otherwise amplify about 650 times. Default centres are mel spaced from 100 Hz to 6 kHz. One shared multiplier: 3 products per channel, 48 of the 64 clock cycles per sample.
 5. Frame energy: sum of `|y|` over 256 samples (16 ms, 62.5 frames per second), 32-bit accumulator.
 6. Log compression: leading-one log2 with 3 mantissa bits, 8-bit feature (Q5.3).
-7. Tier 1: delta-GRU classifier, 16 inputs, 64 hidden units, 12 classes, 8-bit weights in IHP SRAM macros (up to four `RM_IHPSG13_1P_1024x32`), loaded over SPI. Only inputs and hidden states that changed by more than a threshold trigger work. Weights are stored column-wise so that a skipped input also skips its SRAM reads.
+7. Tier 1: delta-GRU classifier, 16 inputs, 64 hidden units, 12 classes, 8-bit weights in IHP SRAM macros (two 2048x32, one 256x32, one 64x64 for the pre-activation memory), loaded over SPI. Only inputs and hidden states that changed by more than a threshold trigger work. Weights are stored column-wise so that a skipped input also skips its SRAM reads.
 8. Wake logic: argmax with a programmable confidence threshold drives the wake pin and an interrupt.
 
 ## Delta-GRU number formats (from the T07 sweep, 2026-12-20)
@@ -34,7 +34,7 @@ One clock domain at 1.024 MHz for the whole chip. Blocks that are idle are clock
 | Gate biases (2 x 192) and output layer (12 x 64 + 12) | 1164 | SRAM B (rest) and SRAM C, 256x32 |
 | Total | 16524 | 17408 available |
 
-- SRAM A and B: `RM_IHPSG13_1P_2048x32_c2_bm_bist`, 416.64 x 626.70 µm each. SRAM C: `RM_IHPSG13_1P_256x32_c2_bm_bist`, 416.64 x 118.78 µm. Together 0.57 mm².
+- SRAM A and B: `RM_IHPSG13_1P_2048x32_c2_bm_bist`, 416.64 x 626.70 µm each. SRAM C: `RM_IHPSG13_1P_256x32_c2_bm_bist`, 416.64 x 118.78 µm. SRAM M (the four int16 pre-activation memories of each hidden unit in one 64-bit word): `RM_IHPSG13_1P_64x64_c2_bm_bist`, 784.48 x 64.36 µm. Together 0.62 mm².
 - Weights are stored column by column: one input j or hidden unit k owns 192 consecutive bytes (48 words, all three gates), so a skipped delta skips 48 SRAM reads. Each 32-bit word feeds 4 multiply-accumulates.
 - The 4 x 64 pre-activation memories (4096 bits) are an option for `RM_IHPSG13_1P_64x64_c2_bm_bist` (784.48 x 64.36 µm) in place of 4096 flip-flops. Decide in M4 after a first synthesis.
 - Die: about 2.0 x 2.0 mm (4.0 mm², core about 1.27 x 1.27 mm with the template's 365 µm pad margin), fallback 2.2 x 2.2 mm (4.84 mm²). The 5 mm² limit includes the pad frame.
@@ -76,7 +76,7 @@ All registers and memories are 32-bit words addressed by a 16-bit word address. 
 | Address | Name | Access | Content |
 |---|---|---|---|
 | 0x0000 | `ID` | R | 0x44570001 ("DW", version 1) |
-| 0x0001 | `CTRL` | RW | [0] front end on, [1] GRU on, [2] soft reset, [3] `mic_clk` on, [7:4] PCM gain 0 to 8, [8] utterance reset on wake |
+| 0x0001 | `CTRL` | RW | [0] front end on, [1] GRU on, [2] soft reset, [3] `mic_clk` on, [7:4] PCM gain 0 to 8, [8] reserved (stored, no function: the GRU is reset at the start of every decision window) |
 | 0x0002 | `STATUS` | R | [15:0] frame counter, [17:16] copy of `IRQ` pending (new features, wake), [18] GRU busy. Flags clear only through `IRQ`, so burst reads have no side effects |
 | 0x0003 | `IRQ` | RW | [1:0] enable (new features, wake), [17:16] pending, write 1 to clear |
 | 0x0004 | `WAKE_CFG` | RW | [11:0] target class mask, [31:16] minimum logit margin over the next class (Q.13) |
@@ -94,6 +94,8 @@ All registers and memories are 32-bit words addressed by a 16-bit word address. 
 | 0x1000 to 0x17FF | SRAM A | RW | weights, see memory plan |
 | 0x1800 to 0x1FFF | SRAM B | RW | weights |
 | 0x2000 to 0x20FF | SRAM C | RW | biases and output layer |
+
+SRAM M (64x64, pre-activation memories) is internal and not on the SPI bus. The `wake` pin (`output_PAD[2]`) is `IRQ` pending bit 1: it rises at a decision that passes `WAKE_CFG` and stays high until the host writes 1 to `IRQ[17]`.
 
 Reset values of `COEF` and `OFFSET` are the defaults of the golden model, so the front end works without any SPI write.
 

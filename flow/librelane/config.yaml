@@ -58,8 +58,14 @@ DESIGN_NAME: deltawake_top
 VERILOG_FILES:
 - dir::../../rtl/deltawake_top.sv
 - dir::../../rtl/deltawake_core.sv
+- dir::../../macros/dw_gru/rtl/dw_gru_core.sv
+- dir::../../macros/dw_gru/rtl/dw_gru_top.sv
 
 VERILOG_DEFINES: [FUNCTIONAL]
+
+# The IO library is in LIB for timing, so ABC would otherwise use the 16 mA output pad as a strong
+# buffer inside the core logic. The pad instances in deltawake_top.sv are not affected.
+EXTRA_EXCLUDED_CELLS: ["sg13g2_IOPad*"]
 
 # Enable plugin for better SystemVerilog support
 # USE_SLANG: True
@@ -127,14 +133,14 @@ PAD_NORTH: [
     "g_outputs\\[9\\].output_pad"       # pin 25 dbg[4]
 ]
 
-# Pad spacing: on a 2000 um die each side offers 1360 um between the corner cells for 8 x 80 um pads,
-# leaving 720 um of fill. OpenROAD.PadRing floors the gap to a multiple of PAD_SPACING_MULTIPLE and
+# Pad spacing: on a 2200 um die each side offers 1560 um between the corner cells for 8 x 80 um pads,
+# leaving 920 um of fill. OpenROAD.PadRing floors the gap to a multiple of PAD_SPACING_MULTIPLE and
 # centres the row. The row ends must land on the 1 um IO site grid.
-# Ideal gap = 720 / 9 = 80 um, ends = (720 - 7 * 80) / 2 = 80 um --> on-grid.
+# Gap = floor(920 / 9) to a multiple of 2 = 102 um, ends = (920 - 7 * 102) / 2 = 103 um --> on-grid.
 PAD_SPACING_MULTIPLE: 2
 
 # SDC files
-PNR_SDC_FILE:     dir::deltawake_top.sdc
+PNR_SDC_FILE:     dir::deltawake_top.pnr.sdc
 SIGNOFF_SDC_FILE: dir::deltawake_top.sdc
 FALLBACK_SDC:     dir::deltawake_top.sdc
 
@@ -152,13 +158,25 @@ CLOCK_PERIOD: 200
 
 # Floorplanning
 FP_SIZING: absolute
-# 2.0 x 2.0 mm = 4 mm2 including the padframe (challenge limit: 5 mm2)
-DIE_AREA:  [0, 0, 2000, 2000]
-CORE_AREA: [365, 365, 1635, 1635]
+# 2.2 x 2.2 mm = 4.84 mm2 including the padframe (challenge limit: 5 mm2)
+DIE_AREA:  [0, 0, 2200, 2200]
+CORE_AREA: [365, 365, 1835, 1835]
 
-# Increase for more logic on your die
-PL_TARGET_DENSITY_PCT: 10
+# The GRU logic (0.43 mm2 of movable cells) fills 62 % of the core area left free by the macros
+PL_TARGET_DENSITY_PCT: 68
 GRT_ALLOW_CONGESTION:  true
+
+# Hold repair. The SRAM inputs need about 0.35 ns hold at the fast corner. Repair after CTS alone left
+# 149 SRAM input paths short by up to 0.23 ns once the routed parasitics were known, so the repair
+# runs again after global routing. Even then 16 SRAM C and M input paths ended up to 0.04 ns short
+# after detailed routing, with 0.1 ns or 0.25 ns margin alike, because the estimate before detailed
+# routing misjudges these nets by up to 0.3 ns. deltawake_top.pnr.sdc therefore adds 0.3 ns hold
+# uncertainty at the SRAM clock pins for place and route only.
+PL_RESIZER_HOLD_SLACK_MARGIN: 0.2
+PL_RESIZER_HOLD_MAX_BUFFER_PCT: 100
+RUN_POST_GRT_RESIZER_TIMING: true
+GRT_RESIZER_HOLD_SLACK_MARGIN: 0.25
+GRT_RESIZER_HOLD_MAX_BUFFER_PCT: 100
 
 # Bondpads
 # Override bondpad name
@@ -241,12 +259,86 @@ MACROS:
       nom_slow_1p08V_125C: dir::../../macros/dw_frontend/final/lib/nom_slow_1p08V_125C/dw_frontend_top__nom_slow_1p08V_125C.lib
       nom_typ_1p20V_25C:   dir::../../macros/dw_frontend/final/lib/nom_typ_1p20V_25C/dw_frontend_top__nom_typ_1p20V_25C.lib
     instances:
-      # Lower-left of the core; the upper and right parts are kept free for the Tier 1 GRU and SRAMs
+      # Lower-left of the core. Its GRU-facing pins are on the east edge, toward the logic strip
+      # between it and SRAM B.
       i_deltawake_core.i_frontend:
         location: ["expr::365 + 70", "expr::365 + 70"]
         orientation: N
+  # 2048x32: the IHP SRAMs have no -40 C fast corner, the fast lib is -55 C
+  RM_IHPSG13_1P_2048x32_c2_bm_bist:
+    gds:
+      - pdk_dir::libs.ref/sg13g2_sram/gds/RM_IHPSG13_1P_2048x32_c2_bm_bist.gds
+    lef:
+      - pdk_dir::libs.ref/sg13g2_sram/lef/RM_IHPSG13_1P_2048x32_c2_bm_bist.lef
+    vh:
+      - pdk_dir::libs.ref/sg13g2_sram/verilog/RM_IHPSG13_1P_2048x32_c2_bm_bist.v
+      - pdk_dir::libs.ref/sg13g2_sram/verilog/RM_IHPSG13_1P_core_behavioral_bm_bist.v
+    lib:
+      "*_fast_1p32V_m40C":
+        - pdk_dir::libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_2048x32_c2_bm_bist_fast_1p32V_m55C.lib.gz
+      "*_slow_1p08V_125C":
+        - pdk_dir::libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_2048x32_c2_bm_bist_slow_1p08V_125C.lib.gz
+      "*_typ_1p20V_25C":
+        - pdk_dir::libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_2048x32_c2_bm_bist_typ_1p20V_25C.lib.gz
+    instances:
+      i_deltawake_core.i_gru.i_sram_a:
+        location: [1348, 1138]
+        orientation: N
+      i_deltawake_core.i_gru.i_sram_b:
+        location: [1348, 435]
+        orientation: FS
+  # 256x32: the IHP SRAMs have no -40 C fast corner, the fast lib is -55 C
+  RM_IHPSG13_1P_256x32_c2_bm_bist:
+    gds:
+      - pdk_dir::libs.ref/sg13g2_sram/gds/RM_IHPSG13_1P_256x32_c2_bm_bist.gds
+    lef:
+      - pdk_dir::libs.ref/sg13g2_sram/lef/RM_IHPSG13_1P_256x32_c2_bm_bist.lef
+    vh:
+      - pdk_dir::libs.ref/sg13g2_sram/verilog/RM_IHPSG13_1P_256x32_c2_bm_bist.v
+    lib:
+      "*_fast_1p32V_m40C":
+        - pdk_dir::libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_256x32_c2_bm_bist_fast_1p32V_m55C.lib.gz
+      "*_slow_1p08V_125C":
+        - pdk_dir::libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_256x32_c2_bm_bist_slow_1p08V_125C.lib.gz
+      "*_typ_1p20V_25C":
+        - pdk_dir::libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_256x32_c2_bm_bist_typ_1p20V_25C.lib.gz
+    instances:
+      i_deltawake_core.i_gru.i_sram_c:
+        location: [435, 1255]
+        orientation: FS
+  # 64x64: the IHP SRAMs have no -40 C fast corner, the fast lib is -55 C
+  RM_IHPSG13_1P_64x64_c2_bm_bist:
+    gds:
+      - pdk_dir::libs.ref/sg13g2_sram/gds/RM_IHPSG13_1P_64x64_c2_bm_bist.gds
+    lef:
+      - pdk_dir::libs.ref/sg13g2_sram/lef/RM_IHPSG13_1P_64x64_c2_bm_bist.lef
+    vh:
+      - pdk_dir::libs.ref/sg13g2_sram/verilog/RM_IHPSG13_1P_64x64_c2_bm_bist.v
+    lib:
+      "*_fast_1p32V_m40C":
+        - pdk_dir::libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_64x64_c2_bm_bist_fast_1p32V_m55C.lib.gz
+      "*_slow_1p08V_125C":
+        - pdk_dir::libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_64x64_c2_bm_bist_slow_1p08V_125C.lib.gz
+      "*_typ_1p20V_25C":
+        - pdk_dir::libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_64x64_c2_bm_bist_typ_1p20V_25C.lib.gz
+    instances:
+      i_deltawake_core.i_gru.i_sram_m:
+        location: [435, 1700]
+        orientation: N
 
-# For DRC of the SRAM macros (Tier 1)
+# SRAM power hookup. The SRAMs have a second supply pair VDDARRAY!/VSS! next to VDD!/VSS!, so each
+# instance needs two lines.
+PDN_MACRO_CONNECTIONS:
+- "i_deltawake_core.i_gru.i_sram_a VDD VSS VDDARRAY! VSS!"
+- "i_deltawake_core.i_gru.i_sram_a VDD VSS VDD! VSS!"
+- "i_deltawake_core.i_gru.i_sram_b VDD VSS VDDARRAY! VSS!"
+- "i_deltawake_core.i_gru.i_sram_b VDD VSS VDD! VSS!"
+- "i_deltawake_core.i_gru.i_sram_c VDD VSS VDDARRAY! VSS!"
+- "i_deltawake_core.i_gru.i_sram_c VDD VSS VDD! VSS!"
+- "i_deltawake_core.i_gru.i_sram_m VDD VSS VDDARRAY! VSS!"
+- "i_deltawake_core.i_gru.i_sram_m VDD VSS VDD! VSS!"
+
+# For DRC of the SRAM macros
 MAGIC_GDS_FLATGLOB:
  # For DRC of SRAM macros
  - "lvsres_*"

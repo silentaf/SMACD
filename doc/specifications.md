@@ -27,8 +27,8 @@ Related documents:
 | Parameter | Value |
 |---|---|
 | Technology | IHP SG13G2 (130 nm CMOS, Open-PDK) |
-| Die area | 2.0 mm × 2.0 mm (4.0 mm²): `DIE_AREA: [0, 0, 2000, 2000]` |
-| Core area | 1.27 mm × 1.27 mm: `CORE_AREA: [365, 365, 1635, 1635]` |
+| Die area | 2.2 mm × 2.2 mm (4.84 mm²): `DIE_AREA: [0, 0, 2200, 2200]`. Tier 0 (`v0.1`): 2.0 mm × 2.0 mm |
+| Core area | 1.47 mm × 1.47 mm: `CORE_AREA: [365, 365, 1835, 1835]` |
 | Clock | 1.024 MHz in operation. Timing is closed at 200 ns (`CLOCK_PERIOD: 200`), a 4.9× margin |
 | Core supply | 1.2 V |
 | I/O supply | 3.3 V |
@@ -45,7 +45,7 @@ The template's 1.5 V and 1.65 V corners are dropped because the core never runs 
 |---|---|---|---|
 | Front end | `dw_frontend_top` (hard macro) | Tier 0, hardened | PDM input, 4th-order CIC (R = 64), 16-band IIR filterbank, log2 frame energy (16 features per 16 ms), SPI slave, register file |
 | Microphone clock gate | `sg13g2_lgcp_1` in `dw_clkgate` | Tier 0 | Glitch-free `mic_clk` output, enabled by `CTRL[3]` |
-| Delta-GRU and SRAMs | planned | Tier 1 | 16-input, 64-unit delta-GRU with 12-class output, weights in 2 × 8 KB + 1 KB SRAM, drives `wake` |
+| Delta-GRU and SRAMs | `dw_gru_top` (flat logic) and 4 IHP SRAM macros | Tier 1 | 16-input, 64-unit delta-GRU with 12-class output, weights in 2 × 8 KB SRAM, biases, output layer and decision buffer in 1 KB, pre-activation memory in 512 B, decision window and noise-floor trigger, drives `wake` |
 
 ## Functional behaviour
 

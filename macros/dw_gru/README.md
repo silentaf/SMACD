@@ -2,7 +2,7 @@
 
 The keyword classifier of DeltaWake: a delta-GRU with 16 inputs, 64 hidden units and 12 classes, with 8-bit weights in SRAM. It is bit-exact with the integer model [`model/dwmodel/gru_int.py`](../../model/dwmodel/gru_int.py).
 
-Status (2026-12-21): the engine `rtl/dw_gru_core.sv` and the wrapper `rtl/dw_gru_top.sv` (SRAM macros, GRU registers, ring buffer, energy trigger, decision window) are written and verified in simulation. The macro is not hardened yet and not in the chip. `flow/librelane/` and `fpga/` are still the copies made by `make macro` and are not usable yet.
+Status (2026-12-21): the engine `rtl/dw_gru_core.sv` and the wrapper `rtl/dw_gru_top.sv` (SRAM macros, GRU registers, ring buffer, energy trigger, decision window) are written and verified in simulation. They are not hardened as a macro: the chip flow synthesizes them flat with the core glue and places the four SRAM macros itself (`flow/librelane/config.yaml`, [doc/floorplan.md](../../doc/floorplan.md)). `flow/librelane/` and `fpga/` in this folder are still the copies made by `make macro` and are not used.
 
 ## Engine
 

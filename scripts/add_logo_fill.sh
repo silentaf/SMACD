@@ -23,16 +23,16 @@ TOP_METAL_LAYER=134
 # Floorplan coordinates in um
 DIE_LLX=0      # Die lower-left X coordinate (layout origin)
 DIE_LLY=0      # Die lower-left Y coordinate (layout origin)
-DIE_URX=2000   # Die upper-right X coordinate
-DIE_URY=2000   # Die upper-right Y coordinate
+DIE_URX=2200   # Die upper-right X coordinate
+DIE_URY=2200   # Die upper-right Y coordinate
 CORE_LLX=365   # Core lower-left X coordinate
 CORE_LLY=365   # Core lower-left Y coordinate
-CORE_URX=1635  # Core upper-right X coordinate
-CORE_URY=1635  # Core upper-right Y coordinate
+CORE_URX=1835  # Core upper-right X coordinate
+CORE_URY=1835  # Core upper-right Y coordinate
 
 # Logo placement relative to the core lower-left corner in um
-LOGO_CORE_MARGIN_LEFT=35
-LOGO_CORE_MARGIN_BOTTOM=165
+LOGO_CORE_MARGIN_LEFT=135
+LOGO_CORE_MARGIN_BOTTOM=265
 
 # Fill distances in um between the generated filler shapes (smaller distance = higher fill density).
 # The PDK defaults (M1/M2: 1.5, M3-M5: 2.0, TM1/TM2: 3.05) leave the top level too sparse and the
@@ -83,16 +83,16 @@ LOGO_IMG="${IMG_DIR}/deltawake_logo_mono.png"
 #   die_margin_left   = CORE_LLX + LOGO_CORE_MARGIN_LEFT
 #   die_margin_bottom = CORE_LLY + LOGO_CORE_MARGIN_BOTTOM
 #
-# For this chip (die = 2000 x 2000 µm, core LL = (365,365) µm,
-# logo core-relative margins = (35,165) µm):
+# For this chip (die = 2200 x 2200 µm, core LL = (365,365) µm,
+# logo core-relative margins = (135,265) µm):
 #
-#   die margins = (LOGO_MARGIN_LEFT, LOGO_MARGIN_BOTTOM) = (400,530) µm
-#   max img_width  = (2000 - 2*400) / 2 = 600 px → 1200 µm on-chip
-#   max img_height = (2000 - 2*530) / 2 = 470 px →  940 µm on-chip
+#   die margins = (LOGO_MARGIN_LEFT, LOGO_MARGIN_BOTTOM) = (500,630) µm
+#   max img_width  = (2200 - 2*500) / 2 = 600 px → 1200 µm on-chip
+#   max img_height = (2200 - 2*630) / 2 = 470 px →  940 µm on-chip
 #
 # Current image (deltawake_logo_mono.png, from flow/logo/make_logo.py): 600x470 px → 1200x940 µm
 #   placed symmetrically with die margins (left,right,bottom,top)
-#   = (400,400,530,530) µm
+#   = (500,500,630,630) µm
 # ─────────────────────────────────────────────────────────────────────────────
 
 echo "[INFO] Adding logo and fill to ${GDS_IN}"

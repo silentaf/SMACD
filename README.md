@@ -28,10 +28,11 @@ The task list with owners and dates is [TASKS.md](TASKS.md). What is missing or 
 | | |
 |---|---|
 | Technology | IHP SG13G2 130 nm, open PDK |
-| Die | 2.0 × 2.0 mm (4.0 mm² with the pad frame), 32 pads, QFN-32 |
+| Die | 2.2 × 2.2 mm (4.84 mm² with the pad frame), 32 pads, QFN-32. Tier 0 (`v0.1`) used 2.0 × 2.0 mm |
 | Supplies | 1.2 V core, 3.3 V I/O |
 | Clock | 1.024 MHz, one domain, shared with the microphone |
 | Features | 16 log-energy channels (mel spaced, 100 Hz to 6 kHz) every 16 ms |
+| Classifier | integer delta-GRU, 12 keyword classes, weights in four IHP SRAM macros (2 × 2048x32, 256x32, 64x64), wake pin |
 | Host interface | SPI mode 0 (up to 128 kHz), interrupt pin, frame pin, 8-bit debug bus |
 
 Design documents: [architecture, fixed-point formats and register map](doc/deltawake_architecture.md), [specifications](doc/specifications.md), [pinout](doc/pinout.md), [floorplan](doc/floorplan.md).

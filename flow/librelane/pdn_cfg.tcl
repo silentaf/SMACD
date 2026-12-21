@@ -197,45 +197,28 @@ add_pdn_connect \
     -layers "$::env(PDN_VERTICAL_LAYER) $::env(PDN_HORIZONTAL_LAYER)"
 
 
-# Tier 1: custom connect for the SRAM macros, enabled when they are instantiated (an instance name
-# that does not exist stops PDN generation). Replace sram_0 with the Tier 1 instance names.
-# Custom connect for the SRAM macro (sram_0).
-# The SRAM exposes its supply pins on Metal4 / Metal5, so a dedicated stripe
-# pattern on Metal5 is added and bridged up to TopMetal1 (the top-level
-# horizontal PDN layer) and down to Metal4 to reach the macro pins.
-# Use the "NS" pattern below for instances at orientation N or S.
-# define_pdn_grid \
-#     -macro \
-#     -instances "i_deltawake_core.sram_0" \
-#     -name sram_NS \
-#     -starts_with POWER
+# SRAM macros (Tier 1). Their supply pins are on Metal4, so a Metal5 stripe pattern is added over
+# them and bridged down to Metal4 and up to TopMetal1. All four sit at orientation N or FS.
+define_pdn_grid \
+    -macro \
+    -instances "i_deltawake_core.i_gru.i_sram_a i_deltawake_core.i_gru.i_sram_b i_deltawake_core.i_gru.i_sram_c i_deltawake_core.i_gru.i_sram_m" \
+    -name sram_NS \
+    -starts_with POWER
 
-# add_pdn_stripe \
-#     -grid sram_NS \
-#     -layer Metal5 \
-#     -width 2.81 \
-#     -pitch 11.24 \
-#     -offset 2.81 \
-#     -spacing 2.81 \
-#     -nets "VSS VDD" \
-#     -starts_with POWER
+add_pdn_stripe \
+    -grid sram_NS \
+    -layer Metal5 \
+    -width 2.81 \
+    -pitch 11.24 \
+    -offset 2.81 \
+    -spacing 2.81 \
+    -nets "VSS VDD" \
+    -starts_with POWER
 
-# add_pdn_connect \
-#     -grid sram_NS \
-#     -layers "Metal4 Metal5"
+add_pdn_connect \
+    -grid sram_NS \
+    -layers "Metal4 Metal5"
 
-# add_pdn_connect \
-#     -grid sram_NS \
-#     -layers "Metal5 TopMetal1"
-
-# For orientation E or W, swap to a Metal4 -> TopMetal1 connect only.
-# define_pdn_grid \
-#     -macro \
-#     -instances "\
-#     i_deltawake_core.sram_0" \
-#     -name sram_WE \
-#     -starts_with POWER
-
-# add_pdn_connect \
-#     -grid sram_WE \
-#     -layers "Metal4 TopMetal1"
+add_pdn_connect \
+    -grid sram_NS \
+    -layers "Metal5 TopMetal1"
