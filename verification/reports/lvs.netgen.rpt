@@ -1,0 +1,381 @@
+
+Circuit 1 cell sg13g2_decap_8 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_decap_8                  |Circuit 2: sg13g2_decap_8                  
+-------------------------------------------|-------------------------------------------
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_decap_8 and sg13g2_decap_8 are equivalent.
+
+Circuit 1 cell sg13g2_Filler2000 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_Filler2000               |Circuit 2: sg13g2_Filler2000               
+-------------------------------------------|-------------------------------------------
+iovdd                                      |iovdd                                      
+iovss                                      |iovss                                      
+vdd                                        |vdd                                        
+vss                                        |vss                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_Filler2000 and sg13g2_Filler2000 are equivalent.
+
+Circuit 1 cell sg13g2_decap_4 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_decap_4                  |Circuit 2: sg13g2_decap_4                  
+-------------------------------------------|-------------------------------------------
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_decap_4 and sg13g2_decap_4 are equivalent.
+
+Cell sg13g2_fill_2 (0) disconnected node: VDD
+Cell sg13g2_fill_2 (0) disconnected node: VSS
+Cell sg13g2_fill_2 (1) disconnected node: VDD
+Cell sg13g2_fill_2 (1) disconnected node: VSS
+
+Subcircuit pins:
+Circuit 1: sg13g2_fill_2                   |Circuit 2: sg13g2_fill_2                   
+-------------------------------------------|-------------------------------------------
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_fill_2 and sg13g2_fill_2 are equivalent.
+
+Cell sg13g2_fill_1 (0) disconnected node: VDD
+Cell sg13g2_fill_1 (0) disconnected node: VSS
+Cell sg13g2_fill_1 (1) disconnected node: VDD
+Cell sg13g2_fill_1 (1) disconnected node: VSS
+
+Subcircuit pins:
+Circuit 1: sg13g2_fill_1                   |Circuit 2: sg13g2_fill_1                   
+-------------------------------------------|-------------------------------------------
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_fill_1 and sg13g2_fill_1 are equivalent.
+
+Cell sg13g2_ip__bondpad_70x70 (0) disconnected node: pad
+
+Subcircuit pins:
+Circuit 1: sg13g2_ip__bondpad_70x70        |Circuit 2: sg13g2_ip__bondpad_70x70        
+-------------------------------------------|-------------------------------------------
+pad                                        |pad                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_ip__bondpad_70x70 and sg13g2_ip__bondpad_70x70 are equivalent.
+
+Circuit 1 cell sg13g2_Filler10000 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_Filler10000              |Circuit 2: sg13g2_Filler10000              
+-------------------------------------------|-------------------------------------------
+iovdd                                      |iovdd                                      
+iovss                                      |iovss                                      
+vdd                                        |vdd                                        
+vss                                        |vss                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_Filler10000 and sg13g2_Filler10000 are equivalent.
+
+Circuit 1 cell sg13g2_Filler4000 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_Filler4000               |Circuit 2: sg13g2_Filler4000               
+-------------------------------------------|-------------------------------------------
+iovdd                                      |iovdd                                      
+iovss                                      |iovss                                      
+vdd                                        |vdd                                        
+vss                                        |vss                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_Filler4000 and sg13g2_Filler4000 are equivalent.
+
+Circuit 1 cell sg13g2_dlygate4sd3_1 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_dlygate4sd3_1            |Circuit 2: sg13g2_dlygate4sd3_1            
+-------------------------------------------|-------------------------------------------
+X                                          |X                                          
+A                                          |A                                          
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_dlygate4sd3_1 and sg13g2_dlygate4sd3_1 are equivalent.
+
+Circuit 1 cell sg13g2_IOPadOut4mA is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_IOPadOut4mA              |Circuit 2: sg13g2_IOPadOut4mA              
+-------------------------------------------|-------------------------------------------
+c2p                                        |c2p                                        
+iovdd                                      |iovdd                                      
+iovss                                      |iovss                                      
+pad                                        |pad                                        
+vdd                                        |vdd                                        
+vss                                        |vss                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_IOPadOut4mA and sg13g2_IOPadOut4mA are equivalent.
+
+Circuit 1 cell sg13g2_inv_16 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_inv_16                   |Circuit 2: sg13g2_inv_16                   
+-------------------------------------------|-------------------------------------------
+Y                                          |Y                                          
+A                                          |A                                          
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_inv_16 and sg13g2_inv_16 are equivalent.
+
+Circuit 1 cell sg13g2_IOPadVss is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_IOPadVss                 |Circuit 2: sg13g2_IOPadVss                 
+-------------------------------------------|-------------------------------------------
+iovdd                                      |iovdd                                      
+iovss                                      |iovss                                      
+vdd                                        |vdd                                        
+vss                                        |vss                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_IOPadVss and sg13g2_IOPadVss are equivalent.
+
+Circuit 1 cell sg13g2_Corner is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_Corner                   |Circuit 2: sg13g2_Corner                   
+-------------------------------------------|-------------------------------------------
+iovdd                                      |iovdd                                      
+iovss                                      |iovss                                      
+vdd                                        |vdd                                        
+vss                                        |vss                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_Corner and sg13g2_Corner are equivalent.
+
+Circuit 1 cell sg13g2_IOPadIOVss is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_IOPadIOVss               |Circuit 2: sg13g2_IOPadIOVss               
+-------------------------------------------|-------------------------------------------
+iovdd                                      |iovdd                                      
+iovss                                      |iovss                                      
+vdd                                        |vdd                                        
+vss                                        |vss                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_IOPadIOVss and sg13g2_IOPadIOVss are equivalent.
+
+Circuit 1 cell sg13g2_IOPadVdd is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_IOPadVdd                 |Circuit 2: sg13g2_IOPadVdd                 
+-------------------------------------------|-------------------------------------------
+iovdd                                      |iovdd                                      
+iovss                                      |iovss                                      
+vdd                                        |vdd                                        
+vss                                        |vss                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_IOPadVdd and sg13g2_IOPadVdd are equivalent.
+
+Circuit 1 cell sg13g2_IOPadIOVdd is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_IOPadIOVdd               |Circuit 2: sg13g2_IOPadIOVdd               
+-------------------------------------------|-------------------------------------------
+iovdd                                      |iovdd                                      
+iovss                                      |iovss                                      
+vdd                                        |vdd                                        
+vss                                        |vss                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_IOPadIOVdd and sg13g2_IOPadIOVdd are equivalent.
+
+Cell dw_frontend_top (0) disconnected node: VDD
+Cell dw_frontend_top (0) disconnected node: VSS
+Cell dw_frontend_top (0) disconnected node: clk_i
+Cell dw_frontend_top (0) disconnected node: dbg_o[0]
+Cell dw_frontend_top (0) disconnected node: dbg_o[1]
+Cell dw_frontend_top (0) disconnected node: dbg_o[2]
+Cell dw_frontend_top (0) disconnected node: dbg_o[3]
+Cell dw_frontend_top (0) disconnected node: dbg_o[4]
+Cell dw_frontend_top (0) disconnected node: dbg_o[5]
+Cell dw_frontend_top (0) disconnected node: dbg_o[6]
+Cell dw_frontend_top (0) disconnected node: dbg_o[7]
+Cell dw_frontend_top (0) disconnected node: frame_o
+Cell dw_frontend_top (0) disconnected node: irq_o
+Cell dw_frontend_top (0) disconnected node: mic_clk_en_o
+Cell dw_frontend_top (0) disconnected node: pdm_i
+Cell dw_frontend_top (0) disconnected node: rst_ni
+Cell dw_frontend_top (0) disconnected node: spi_cs_ni
+Cell dw_frontend_top (0) disconnected node: spi_miso_o
+Cell dw_frontend_top (0) disconnected node: spi_mosi_i
+Cell dw_frontend_top (0) disconnected node: spi_sck_i
+Cell dw_frontend_top (0) disconnected node: test_mode_i
+
+Subcircuit pins:
+Circuit 1: dw_frontend_top                 |Circuit 2: dw_frontend_top                 
+-------------------------------------------|-------------------------------------------
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+clk_i                                      |clk_i                                      
+dbg_o[0]                                   |dbg_o[0]                                   
+dbg_o[1]                                   |dbg_o[1]                                   
+dbg_o[2]                                   |dbg_o[2]                                   
+dbg_o[3]                                   |dbg_o[3]                                   
+dbg_o[4]                                   |dbg_o[4]                                   
+dbg_o[5]                                   |dbg_o[5]                                   
+dbg_o[6]                                   |dbg_o[6]                                   
+dbg_o[7]                                   |dbg_o[7]                                   
+frame_o                                    |frame_o                                    
+irq_o                                      |irq_o                                      
+mic_clk_en_o                               |mic_clk_en_o                               
+pdm_i                                      |pdm_i                                      
+rst_ni                                     |rst_ni                                     
+spi_cs_ni                                  |spi_cs_ni                                  
+spi_miso_o                                 |spi_miso_o                                 
+spi_mosi_i                                 |spi_mosi_i                                 
+spi_sck_i                                  |spi_sck_i                                  
+test_mode_i                                |test_mode_i                                
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes dw_frontend_top and dw_frontend_top are equivalent.
+
+Circuit 1 cell sg13g2_IOPadIn is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_IOPadIn                  |Circuit 2: sg13g2_IOPadIn                  
+-------------------------------------------|-------------------------------------------
+iovdd                                      |iovdd                                      
+iovss                                      |iovss                                      
+p2c                                        |p2c                                        
+pad                                        |pad                                        
+vdd                                        |vdd                                        
+vss                                        |vss                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_IOPadIn and sg13g2_IOPadIn are equivalent.
+
+Circuit 1 cell sg13g2_lgcp_1 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_lgcp_1                   |Circuit 2: sg13g2_lgcp_1                   
+-------------------------------------------|-------------------------------------------
+GCLK                                       |GCLK                                       
+CLK                                        |CLK                                        
+GATE                                       |GATE                                       
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_lgcp_1 and sg13g2_lgcp_1 are equivalent.
+
+Circuit 1 cell sg13g2_buf_16 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_buf_16                   |Circuit 2: sg13g2_buf_16                   
+-------------------------------------------|-------------------------------------------
+X                                          |X                                          
+A                                          |A                                          
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_buf_16 and sg13g2_buf_16 are equivalent.
+
+Circuit 1 cell sg13g2_tielo is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_tielo                    |Circuit 2: sg13g2_tielo                    
+-------------------------------------------|-------------------------------------------
+L_LO                                       |L_LO                                       
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_tielo and sg13g2_tielo are equivalent.
+
+Class deltawake_top (0):  Merged 73738 parallel devices.
+Class deltawake_top (1):  Merged 73738 parallel devices.
+Subcircuit summary:
+Circuit 1: deltawake_top                   |Circuit 2: deltawake_top                   
+-------------------------------------------|-------------------------------------------
+sg13g2_decap_8 (73073->1)                  |sg13g2_decap_8 (73073->1)                  
+sg13g2_Filler2000 (36)                     |sg13g2_Filler2000 (36)                     
+sg13g2_decap_4 (331->1)                    |sg13g2_decap_4 (331->1)                    
+sg13g2_fill_2 (119->1)                     |sg13g2_fill_2 (119->1)                     
+sg13g2_fill_1 (219->1)                     |sg13g2_fill_1 (219->1)                     
+sg13g2_ip__bondpad_70x70 (32)              |sg13g2_ip__bondpad_70x70 (32)              
+sg13g2_Filler10000 (36)                    |sg13g2_Filler10000 (36)                    
+sg13g2_Filler4000 (36)                     |sg13g2_Filler4000 (36)                     
+sg13g2_dlygate4sd3_1 (12)                  |sg13g2_dlygate4sd3_1 (12)                  
+sg13g2_IOPadOut4mA (13)                    |sg13g2_IOPadOut4mA (13)                    
+sg13g2_inv_16 (1)                          |sg13g2_inv_16 (1)                          
+sg13g2_IOPadVss (3)                        |sg13g2_IOPadVss (3)                        
+sg13g2_Corner (4)                          |sg13g2_Corner (4)                          
+sg13g2_IOPadIOVss (3)                      |sg13g2_IOPadIOVss (3)                      
+sg13g2_IOPadVdd (3)                        |sg13g2_IOPadVdd (3)                        
+sg13g2_IOPadIOVdd (3)                      |sg13g2_IOPadIOVdd (3)                      
+dw_frontend_top (1)                        |dw_frontend_top (1)                        
+sg13g2_IOPadIn (7)                         |sg13g2_IOPadIn (7)                         
+sg13g2_lgcp_1 (1)                          |sg13g2_lgcp_1 (1)                          
+sg13g2_buf_16 (3)                          |sg13g2_buf_16 (3)                          
+sg13g2_tielo (1)                           |sg13g2_tielo (1)                           
+Number of devices: 199                     |Number of devices: 199                     
+Number of nets: 61                         |Number of nets: 61                         
+---------------------------------------------------------------------------------------
+Resolving symmetries by property value.
+Resolving symmetries by pin name.
+Resolving symmetries by net name.
+Netlists match with 12 symmetries.
+
+Subcircuit pins:
+Circuit 1: deltawake_top                   |Circuit 2: deltawake_top                   
+-------------------------------------------|-------------------------------------------
+output_PAD[5]                              |output_PAD[5]                              
+output_PAD[0]                              |output_PAD[0]                              
+output_PAD[11]                             |output_PAD[11]                             
+output_PAD[9]                              |output_PAD[9]                              
+output_PAD[4]                              |output_PAD[4]                              
+output_PAD[10]                             |output_PAD[10]                             
+output_PAD[8]                              |output_PAD[8]                              
+output_PAD[3]                              |output_PAD[3]                              
+output_PAD[7]                              |output_PAD[7]                              
+output_PAD[2]                              |output_PAD[2]                              
+output_PAD[6]                              |output_PAD[6]                              
+output_PAD[1]                              |output_PAD[1]                              
+output_PAD[12]                             |output_PAD[12]                             
+clk_PAD                                    |clk_PAD                                    
+rst_n_PAD                                  |rst_n_PAD                                  
+input_PAD[0]                               |input_PAD[0]                               
+input_PAD[1]                               |input_PAD[1]                               
+input_PAD[2]                               |input_PAD[2]                               
+input_PAD[3]                               |input_PAD[3]                               
+input_PAD[4]                               |input_PAD[4]                               
+IOVDD                                      |IOVDD                                      
+IOVSS                                      |IOVSS                                      
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes deltawake_top and deltawake_top are equivalent.
+
+The following subcircuits were treated as black boxes,
+and their contents were not compared:
+  Circuit (1): sg13g2_decap_8 sg13g2_Filler2000 sg13g2_decap_4 sg13g2_Filler10000 sg13g2_Filler4000 sg13g2_dlygate4sd3_1 sg13g2_IOPadOut4mA sg13g2_inv_16 sg13g2_IOPadVss sg13g2_Corner sg13g2_IOPadIOVss sg13g2_IOPadVdd sg13g2_IOPadIOVdd sg13g2_IOPadIn sg13g2_lgcp_1 sg13g2_buf_16 sg13g2_tielo
+
+Final result: Circuits match uniquely.
+.

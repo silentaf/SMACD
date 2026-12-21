@@ -1,0 +1,28 @@
+98. Printing statistics.
+
+=== deltawake_top ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+       17        - wires
+       40        - wire bits
+       17        - public wires
+       40        - public wire bits
+        4        - ports
+       20        - port bits
+       34 4.61E+05 cells
+        1        -   dw_frontend_top
+        3    43200   sg13g2_IOPadIOVdd
+        3    43200   sg13g2_IOPadIOVss
+        7   100800   sg13g2_IOPadIn
+       13   187200   sg13g2_IOPadOut4mA
+        3    43200   sg13g2_IOPadVdd
+        3    43200   sg13g2_IOPadVss
+        1   27.216   sg13g2_lgcp_1
+
+   Area for cell type \dw_frontend_top is unknown!
+
+   Chip area for module '\deltawake_top': 460827.216000
+     of which used for sequential elements: 0.000000 (0.00%)
+

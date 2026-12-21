@@ -16,8 +16,8 @@ Every block has a bit-exact Python golden model in [`model/dwmodel`](model/dwmod
 | Keyword model | done | Google Speech Commands v2, 12 classes, on the chip's own features: floating-point GRU 92.5 %, bit-exact integer delta-GRU 92.0 % with 24 % of the dense multiply-accumulates (noise-trained v3). On simulated continuous audio with the chip's trigger: 88.8 % of keywords in a quiet room, 79.9 % at 10 dB SNR, no wakes from noise alone (`model/README.md`) |
 | Tier 0 RTL: PDM, CIC, filterbank, features, SPI, registers | done | cocotb bit-exact against the golden model (8 unit and 3 system tests), Verilator lint clean |
 | Tier 0 macro `dw_frontend` | hardened | see [macros/dw_frontend/README.md](macros/dw_frontend/README.md) |
-| Tier 0 chip: pad ring, core, `mic_clk` gate | integrated, sign-off run pending | chip cocotb through the pads, 3 of 3 |
-| Tier 1: delta-GRU RTL with SRAM weights, wake pin | not started | contract in [`model/dwmodel/gru_int.py`](model/dwmodel/gru_int.py) |
+| Tier 0 chip: pad ring, core, `mic_clk` gate | signed off, tag `v0.1` | LVS match, 0 routing DRC, 0 LibreLane antenna, setup slack +151.7 ns and hold slack +0.047 ns over three corners, chip cocotb on the gate-level netlist 3 of 3. Full-chip KLayout DRC with logo and fill: 0 density violations, the remaining markers are inside the template and IHP pad cells ([doc/known-gaps.md](doc/known-gaps.md)) |
+| Tier 1: delta-GRU RTL with SRAM weights, wake pin | RTL done, chip integration in progress | `macros/dw_gru`: cocotb bit-exact against [`model/dwmodel/gru_int.py`](model/dwmodel/gru_int.py) |
 | FPGA prototype on the PYNQ-Z2 | not started | plan in [TASKS.md](TASKS.md) (T14) |
 
 The task list with owners and dates is [TASKS.md](TASKS.md). What is missing or simplified is listed in [doc/known-gaps.md](doc/known-gaps.md), and the steps that need a person are in [doc/manual-steps.md](doc/manual-steps.md).
@@ -68,6 +68,8 @@ Chip, from the repository root:
 scripts/in_container.sh make sim-rtl-cocotb           # chip RTL, driven only through the pads
 scripts/in_container.sh make librelane                # chip RTL to GDS with sign-off DRC and LVS
 scripts/in_container.sh make copy-reports copy-gds copy-netlist
+scripts/in_container.sh make add-logo-fill             # logo on TopMetal2 and metal fill
+scripts/in_container.sh make klayout-drc-regular       # full-chip KLayout DRC (about 35 min)
 scripts/in_container.sh make sim-gl-cocotb            # chip gate-level simulation
 ```
 

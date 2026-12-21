@@ -42,14 +42,18 @@ LOGO_CORE_MARGIN_BOTTOM=165
 # GatPoly 19.7, Metal1 54.9, Metal2 51.8, Metal3 55.5, Metal4 56.5, Metal5 56.8, TopMetal1 43.4 and
 # TopMetal2 43.4 percent. Metal3 to Metal5 get a larger distance than Metal1 and Metal2, because
 # 0.75 um puts them at 61.0, 62.0 and 62.3 percent.
+# The local density windows (M2Fil.h to M5Fil.h, at least 25 percent in any 800 x 800 um window) fail
+# over the dw_frontend macro, whose interior has fewer free tracks for fill. With M2 at the rule minimum
+# of 0.42 um and M3/M4 at 1.0 um the window at (400, 400) passes, and the global densities become
+# Metal1 54.5, Metal2 58.4, Metal3 53.8, Metal4 54.3, Metal5 52.8 percent.
 # DRC limits: M1Fil.b-M5Fil.b min filler space = 0.42 um. TM1Fil.b/TM2Fil.b min filler space = 3.0 um,
 # so TopMetal stays at the PDK default of 3.05 (2.0 gave 70279 TM1Fil.b/TM2Fil.b violations).
 # TM1Fil.c/TM2Fil.c (filler to drawn TopMetal, 3.0 um) is unaffected as it is handled by the exclusion
 # sizing in the fill macro.
 FILL_DIST_M1=0.75
-FILL_DIST_M2=0.75
-FILL_DIST_M3=1.25
-FILL_DIST_M4=1.25
+FILL_DIST_M2=0.42
+FILL_DIST_M3=1.0
+FILL_DIST_M4=1.0
 FILL_DIST_M5=1.25
 FILL_DIST_TM=3.05  # shared by TopMetal1 and TopMetal2
 
