@@ -41,10 +41,10 @@ Status keys: `[x]` done, `[~]` in progress, `[ ]` open.
 
 ## M4: Tier 1 delta-GRU, 18 Jan to 1 Feb
 
-- [ ] T20 Delta encoder: thresholds and memory of the last sent value (A)
-- [ ] T21 Column-wise weight fetch from SRAM, accumulators, hard-sigmoid and hard-tanh, state update (A)
-- [ ] T22 Output layer, argmax, wake logic, weight loading over SPI (A, B)
-- [ ] T23 SRAM macro behavioural model, then integration of the real macros (C)
+- [x] T20 Delta encoder: thresholds and memory of the last sent value (A). `macros/dw_gru/rtl/dw_gru_core.sv`, bit-exact with `gru_int.py`.
+- [x] T21 Column-wise weight fetch from SRAM, accumulators, hard-sigmoid and hard-tanh, state update (A). 4400 cycles per step.
+- [x] T22 Output layer, argmax, wake logic, weight loading over SPI (A, B). `dw_gru_top.sv`: decision window with a noise-floor trigger, wake IRQ and pin. Chip RTL test from PDM audio to the wake pin (`testbenches/cocotb/deltawake_top_tb.py`, `test_wake_from_audio`).
+- [~] T23 SRAM macro behavioural model, then integration of the real macros (C). The IHP macro models (`FUNCTIONAL`) are used in simulation. Chip layout with the 4 macros on a 2.2 mm die: LVS clean, hold closure in progress.
 - [ ] T24 cocotb bit-exact on hundreds of clips, random and corner-case tests (B)
 - [ ] T25 Formal checks on the GRU controller state machine (B)
 - [ ] T26 Tier 1 on the PYNQ-Z2 (block RAM in place of SRAM), test-set replay and live demo video (A)

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aman Gupta
 // SPDX-License-Identifier: Apache-2.0
-// Description: DeltaWake Tier 0 front end: PDM input, CIC, filterbank, log features, SPI registers.
+// Description: DeltaWake front end: PDM input, CIC, filterbank, log features, SPI registers, and the
+// register bus and feature output for the keyword classifier (macros/dw_gru).
 
 `default_nettype none
 `ifndef __DW_FRONTEND_TOP__
@@ -18,7 +19,19 @@ module dw_frontend_top (
   output logic       irq_o,
   output logic       frame_o,       // one-cycle pulse per frame
   output logic       mic_clk_en_o,
-  output logic [7:0] dbg_o
+  output logic [7:0] dbg_o,
+  // keyword classifier
+  output logic [127:0] feat_o,       // final at the feat_valid_o pulse, unchanged until the next frame end
+  output logic         feat_valid_o,
+  output logic         gru_en_o,
+  input  logic         wake_i,
+  output logic         wake_pend_o,  // level for the wake pin, cleared through IRQ
+  input  logic         gru_busy_i,
+  output logic         ext_wr_o,
+  output logic         ext_rd_o,
+  output logic [15:0]  ext_addr_o,
+  output logic [31:0]  ext_wdata_o,
+  input  logic [31:0]  ext_rdata_i
 );
 
   // Reset synchronizer
@@ -76,8 +89,15 @@ module dw_frontend_top (
     .fe_on_o(fe_on), .soft_rst_o(soft_rst), .mic_clk_en_o(mic_clk_en_o), .gain_o(gain),
     .dbg_sel_o(dbg_sel), .coef_b_o(coef_b), .coef_a1_o(coef_a1), .coef_a2_o(coef_a2),
     .pcm_in_o(pcm_in), .pcm_in_valid_o(pcm_in_valid),
-    .feat_i(feat), .feat_valid_i(feat_valid), .frame_cnt_o(frame_cnt), .irq_o(irq_o)
+    .feat_i(feat), .feat_valid_i(feat_valid), .frame_cnt_o(frame_cnt), .irq_o(irq_o),
+    .gru_en_o(gru_en_o), .wake_i(wake_i), .wake_pend_o(wake_pend_o), .gru_busy_i(gru_busy_i),
+    .ext_wr_o(ext_wr_o), .ext_rd_o(ext_rd_o), .ext_rdata_i(ext_rdata_i)
   );
+
+  assign ext_addr_o   = addr;
+  assign ext_wdata_o  = wdata;
+  assign feat_o       = feat;
+  assign feat_valid_o = feat_valid;
 
   dw_cic u_cic (
     .clk_i(clk_i), .rst_ni(dp_rst_n), .en_i(fe_on && !test_q), .pdm_i(pdm_q), .gain_i(gain),

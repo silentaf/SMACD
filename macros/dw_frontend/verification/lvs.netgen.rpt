@@ -1,4 +1,95 @@
 
+Cell sg13g2_fill_1 (0) disconnected node: VDD
+Cell sg13g2_fill_1 (0) disconnected node: VSS
+Cell sg13g2_fill_1 (1) disconnected node: VDD
+Cell sg13g2_fill_1 (1) disconnected node: VSS
+
+Subcircuit pins:
+Circuit 1: sg13g2_fill_1                   |Circuit 2: sg13g2_fill_1                   
+-------------------------------------------|-------------------------------------------
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_fill_1 and sg13g2_fill_1 are equivalent.
+
+Circuit 1 cell sg13g2_buf_2 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_buf_2                    |Circuit 2: sg13g2_buf_2                    
+-------------------------------------------|-------------------------------------------
+X                                          |X                                          
+A                                          |A                                          
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_buf_2 and sg13g2_buf_2 are equivalent.
+
+Circuit 1 cell sg13g2_decap_8 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_decap_8                  |Circuit 2: sg13g2_decap_8                  
+-------------------------------------------|-------------------------------------------
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_decap_8 and sg13g2_decap_8 are equivalent.
+
+Cell sg13g2_fill_2 (0) disconnected node: VDD
+Cell sg13g2_fill_2 (0) disconnected node: VSS
+Cell sg13g2_fill_2 (1) disconnected node: VDD
+Cell sg13g2_fill_2 (1) disconnected node: VSS
+
+Subcircuit pins:
+Circuit 1: sg13g2_fill_2                   |Circuit 2: sg13g2_fill_2                   
+-------------------------------------------|-------------------------------------------
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_fill_2 and sg13g2_fill_2 are equivalent.
+
+Circuit 1 cell sg13g2_buf_1 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_buf_1                    |Circuit 2: sg13g2_buf_1                    
+-------------------------------------------|-------------------------------------------
+X                                          |X                                          
+A                                          |A                                          
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_buf_1 and sg13g2_buf_1 are equivalent.
+
+Circuit 1 cell sg13g2_nand2_1 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_nand2_1                  |Circuit 2: sg13g2_nand2_1                  
+-------------------------------------------|-------------------------------------------
+Y                                          |Y                                          
+A                                          |A                                          
+B                                          |B                                          
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_nand2_1 and sg13g2_nand2_1 are equivalent.
+
+Circuit 1 cell sg13g2_tiehi is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_tiehi                    |Circuit 2: sg13g2_tiehi                    
+-------------------------------------------|-------------------------------------------
+L_HI                                       |L_HI                                       
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_tiehi and sg13g2_tiehi are equivalent.
+
 Circuit 1 cell sg13g2_o21ai_1 is a black box; will not flatten Circuit 2
 
 Subcircuit pins:
@@ -14,6 +105,23 @@ VSS                                        |VSS
 Cell pin lists are equivalent.
 Device classes sg13g2_o21ai_1 and sg13g2_o21ai_1 are equivalent.
 
+Circuit 1 cell sg13g2_a221oi_1 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_a221oi_1                 |Circuit 2: sg13g2_a221oi_1                 
+-------------------------------------------|-------------------------------------------
+Y                                          |Y                                          
+A1                                         |A1                                         
+A2                                         |A2                                         
+B1                                         |B1                                         
+B2                                         |B2                                         
+C1                                         |C1                                         
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_a221oi_1 and sg13g2_a221oi_1 are equivalent.
+
 Circuit 1 cell sg13g2_decap_4 is a black box; will not flatten Circuit 2
 
 Subcircuit pins:
@@ -24,17 +132,6 @@ VSS                                        |VSS
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.
 Device classes sg13g2_decap_4 and sg13g2_decap_4 are equivalent.
-
-Circuit 1 cell sg13g2_decap_8 is a black box; will not flatten Circuit 2
-
-Subcircuit pins:
-Circuit 1: sg13g2_decap_8                  |Circuit 2: sg13g2_decap_8                  
--------------------------------------------|-------------------------------------------
-VDD                                        |VDD                                        
-VSS                                        |VSS                                        
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_decap_8 and sg13g2_decap_8 are equivalent.
 
 Circuit 1 cell sg13g2_buf_8 is a black box; will not flatten Circuit 2
 
@@ -49,19 +146,80 @@ VSS                                        |VSS
 Cell pin lists are equivalent.
 Device classes sg13g2_buf_8 and sg13g2_buf_8 are equivalent.
 
-Cell sg13g2_fill_1 (0) disconnected node: VDD
-Cell sg13g2_fill_1 (0) disconnected node: VSS
-Cell sg13g2_fill_1 (1) disconnected node: VDD
-Cell sg13g2_fill_1 (1) disconnected node: VSS
+Circuit 1 cell sg13g2_xnor2_1 is a black box; will not flatten Circuit 2
 
 Subcircuit pins:
-Circuit 1: sg13g2_fill_1                   |Circuit 2: sg13g2_fill_1                   
+Circuit 1: sg13g2_xnor2_1                  |Circuit 2: sg13g2_xnor2_1                  
 -------------------------------------------|-------------------------------------------
+Y                                          |Y                                          
+A                                          |A                                          
+B                                          |B                                          
 VDD                                        |VDD                                        
 VSS                                        |VSS                                        
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.
-Device classes sg13g2_fill_1 and sg13g2_fill_1 are equivalent.
+Device classes sg13g2_xnor2_1 and sg13g2_xnor2_1 are equivalent.
+
+Circuit 1 cell sg13g2_nand4_1 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_nand4_1                  |Circuit 2: sg13g2_nand4_1                  
+-------------------------------------------|-------------------------------------------
+Y                                          |Y                                          
+A                                          |A                                          
+B                                          |B                                          
+C                                          |C                                          
+D                                          |D                                          
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_nand4_1 and sg13g2_nand4_1 are equivalent.
+
+Circuit 1 cell sg13g2_nor2_1 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_nor2_1                   |Circuit 2: sg13g2_nor2_1                   
+-------------------------------------------|-------------------------------------------
+Y                                          |Y                                          
+A                                          |A                                          
+B                                          |B                                          
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_nor2_1 and sg13g2_nor2_1 are equivalent.
+
+Circuit 1 cell sg13g2_a21oi_1 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_a21oi_1                  |Circuit 2: sg13g2_a21oi_1                  
+-------------------------------------------|-------------------------------------------
+Y                                          |Y                                          
+A1                                         |A1                                         
+A2                                         |A2                                         
+B1                                         |B1                                         
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_a21oi_1 and sg13g2_a21oi_1 are equivalent.
+
+Circuit 1 cell sg13g2_nor4_2 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_nor4_2                   |Circuit 2: sg13g2_nor4_2                   
+-------------------------------------------|-------------------------------------------
+Y                                          |Y                                          
+A                                          |A                                          
+B                                          |B                                          
+C                                          |C                                          
+D                                          |D                                          
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_nor4_2 and sg13g2_nor4_2 are equivalent.
 
 Circuit 1 cell sg13g2_nand3_1 is a black box; will not flatten Circuit 2
 
@@ -78,46 +236,18 @@ VSS                                        |VSS
 Cell pin lists are equivalent.
 Device classes sg13g2_nand3_1 and sg13g2_nand3_1 are equivalent.
 
-Cell sg13g2_fill_2 (0) disconnected node: VDD
-Cell sg13g2_fill_2 (0) disconnected node: VSS
-Cell sg13g2_fill_2 (1) disconnected node: VDD
-Cell sg13g2_fill_2 (1) disconnected node: VSS
+Circuit 1 cell sg13g2_buf_4 is a black box; will not flatten Circuit 2
 
 Subcircuit pins:
-Circuit 1: sg13g2_fill_2                   |Circuit 2: sg13g2_fill_2                   
+Circuit 1: sg13g2_buf_4                    |Circuit 2: sg13g2_buf_4                    
 -------------------------------------------|-------------------------------------------
+X                                          |X                                          
+A                                          |A                                          
 VDD                                        |VDD                                        
 VSS                                        |VSS                                        
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.
-Device classes sg13g2_fill_2 and sg13g2_fill_2 are equivalent.
-
-Circuit 1 cell sg13g2_tiehi is a black box; will not flatten Circuit 2
-
-Subcircuit pins:
-Circuit 1: sg13g2_tiehi                    |Circuit 2: sg13g2_tiehi                    
--------------------------------------------|-------------------------------------------
-L_HI                                       |L_HI                                       
-VDD                                        |VDD                                        
-VSS                                        |VSS                                        
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_tiehi and sg13g2_tiehi are equivalent.
-
-Circuit 1 cell sg13g2_a21oi_1 is a black box; will not flatten Circuit 2
-
-Subcircuit pins:
-Circuit 1: sg13g2_a21oi_1                  |Circuit 2: sg13g2_a21oi_1                  
--------------------------------------------|-------------------------------------------
-Y                                          |Y                                          
-A1                                         |A1                                         
-A2                                         |A2                                         
-B1                                         |B1                                         
-VDD                                        |VDD                                        
-VSS                                        |VSS                                        
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_a21oi_1 and sg13g2_a21oi_1 are equivalent.
+Device classes sg13g2_buf_4 and sg13g2_buf_4 are equivalent.
 
 Circuit 1 cell sg13g2_mux4_1 is a black box; will not flatten Circuit 2
 
@@ -137,134 +267,6 @@ VSS                                        |VSS
 Cell pin lists are equivalent.
 Device classes sg13g2_mux4_1 and sg13g2_mux4_1 are equivalent.
 
-Circuit 1 cell sg13g2_nor3_1 is a black box; will not flatten Circuit 2
-
-Subcircuit pins:
-Circuit 1: sg13g2_nor3_1                   |Circuit 2: sg13g2_nor3_1                   
--------------------------------------------|-------------------------------------------
-Y                                          |Y                                          
-A                                          |A                                          
-B                                          |B                                          
-C                                          |C                                          
-VDD                                        |VDD                                        
-VSS                                        |VSS                                        
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_nor3_1 and sg13g2_nor3_1 are equivalent.
-
-Circuit 1 cell sg13g2_nand2_1 is a black box; will not flatten Circuit 2
-
-Subcircuit pins:
-Circuit 1: sg13g2_nand2_1                  |Circuit 2: sg13g2_nand2_1                  
--------------------------------------------|-------------------------------------------
-Y                                          |Y                                          
-A                                          |A                                          
-B                                          |B                                          
-VDD                                        |VDD                                        
-VSS                                        |VSS                                        
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_nand2_1 and sg13g2_nand2_1 are equivalent.
-
-Circuit 1 cell sg13g2_mux2_1 is a black box; will not flatten Circuit 2
-
-Subcircuit pins:
-Circuit 1: sg13g2_mux2_1                   |Circuit 2: sg13g2_mux2_1                   
--------------------------------------------|-------------------------------------------
-X                                          |X                                          
-A0                                         |A0                                         
-A1                                         |A1                                         
-S                                          |S                                          
-VDD                                        |VDD                                        
-VSS                                        |VSS                                        
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_mux2_1 and sg13g2_mux2_1 are equivalent.
-
-Circuit 1 cell sg13g2_buf_1 is a black box; will not flatten Circuit 2
-
-Subcircuit pins:
-Circuit 1: sg13g2_buf_1                    |Circuit 2: sg13g2_buf_1                    
--------------------------------------------|-------------------------------------------
-X                                          |X                                          
-A                                          |A                                          
-VDD                                        |VDD                                        
-VSS                                        |VSS                                        
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_buf_1 and sg13g2_buf_1 are equivalent.
-
-Circuit 1 cell sg13g2_buf_2 is a black box; will not flatten Circuit 2
-
-Subcircuit pins:
-Circuit 1: sg13g2_buf_2                    |Circuit 2: sg13g2_buf_2                    
--------------------------------------------|-------------------------------------------
-X                                          |X                                          
-A                                          |A                                          
-VDD                                        |VDD                                        
-VSS                                        |VSS                                        
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_buf_2 and sg13g2_buf_2 are equivalent.
-
-Circuit 1 cell sg13g2_a221oi_1 is a black box; will not flatten Circuit 2
-
-Subcircuit pins:
-Circuit 1: sg13g2_a221oi_1                 |Circuit 2: sg13g2_a221oi_1                 
--------------------------------------------|-------------------------------------------
-Y                                          |Y                                          
-A1                                         |A1                                         
-A2                                         |A2                                         
-B1                                         |B1                                         
-B2                                         |B2                                         
-C1                                         |C1                                         
-VDD                                        |VDD                                        
-VSS                                        |VSS                                        
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_a221oi_1 and sg13g2_a221oi_1 are equivalent.
-
-Circuit 1 cell sg13g2_inv_1 is a black box; will not flatten Circuit 2
-
-Subcircuit pins:
-Circuit 1: sg13g2_inv_1                    |Circuit 2: sg13g2_inv_1                    
--------------------------------------------|-------------------------------------------
-Y                                          |Y                                          
-A                                          |A                                          
-VDD                                        |VDD                                        
-VSS                                        |VSS                                        
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_inv_1 and sg13g2_inv_1 are equivalent.
-
-Circuit 1 cell sg13g2_xnor2_1 is a black box; will not flatten Circuit 2
-
-Subcircuit pins:
-Circuit 1: sg13g2_xnor2_1                  |Circuit 2: sg13g2_xnor2_1                  
--------------------------------------------|-------------------------------------------
-Y                                          |Y                                          
-A                                          |A                                          
-B                                          |B                                          
-VDD                                        |VDD                                        
-VSS                                        |VSS                                        
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_xnor2_1 and sg13g2_xnor2_1 are equivalent.
-
-Circuit 1 cell sg13g2_nor2_1 is a black box; will not flatten Circuit 2
-
-Subcircuit pins:
-Circuit 1: sg13g2_nor2_1                   |Circuit 2: sg13g2_nor2_1                   
--------------------------------------------|-------------------------------------------
-Y                                          |Y                                          
-A                                          |A                                          
-B                                          |B                                          
-VDD                                        |VDD                                        
-VSS                                        |VSS                                        
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_nor2_1 and sg13g2_nor2_1 are equivalent.
-
 Circuit 1 cell sg13g2_a22oi_1 is a black box; will not flatten Circuit 2
 
 Subcircuit pins:
@@ -281,6 +283,49 @@ VSS                                        |VSS
 Cell pin lists are equivalent.
 Device classes sg13g2_a22oi_1 and sg13g2_a22oi_1 are equivalent.
 
+Circuit 1 cell sg13g2_or3_1 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_or3_1                    |Circuit 2: sg13g2_or3_1                    
+-------------------------------------------|-------------------------------------------
+X                                          |X                                          
+A                                          |A                                          
+B                                          |B                                          
+C                                          |C                                          
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_or3_1 and sg13g2_or3_1 are equivalent.
+
+Circuit 1 cell sg13g2_nor3_1 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_nor3_1                   |Circuit 2: sg13g2_nor3_1                   
+-------------------------------------------|-------------------------------------------
+Y                                          |Y                                          
+A                                          |A                                          
+B                                          |B                                          
+C                                          |C                                          
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_nor3_1 and sg13g2_nor3_1 are equivalent.
+
+Circuit 1 cell sg13g2_inv_1 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_inv_1                    |Circuit 2: sg13g2_inv_1                    
+-------------------------------------------|-------------------------------------------
+Y                                          |Y                                          
+A                                          |A                                          
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_inv_1 and sg13g2_inv_1 are equivalent.
+
 Circuit 1 cell sg13g2_dfrbpq_1 is a black box; will not flatten Circuit 2
 
 Subcircuit pins:
@@ -296,91 +341,49 @@ VSS                                        |VSS
 Cell pin lists are equivalent.
 Device classes sg13g2_dfrbpq_1 and sg13g2_dfrbpq_1 are equivalent.
 
-Circuit 1 cell sg13g2_buf_4 is a black box; will not flatten Circuit 2
+Circuit 1 cell sg13g2_and3_1 is a black box; will not flatten Circuit 2
 
 Subcircuit pins:
-Circuit 1: sg13g2_buf_4                    |Circuit 2: sg13g2_buf_4                    
+Circuit 1: sg13g2_and3_1                   |Circuit 2: sg13g2_and3_1                   
 -------------------------------------------|-------------------------------------------
 X                                          |X                                          
-A                                          |A                                          
-VDD                                        |VDD                                        
-VSS                                        |VSS                                        
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_buf_4 and sg13g2_buf_4 are equivalent.
-
-Circuit 1 cell sg13g2_nand2b_1 is a black box; will not flatten Circuit 2
-
-Subcircuit pins:
-Circuit 1: sg13g2_nand2b_1                 |Circuit 2: sg13g2_nand2b_1                 
--------------------------------------------|-------------------------------------------
-Y                                          |Y                                          
-A_N                                        |A_N                                        
-B                                          |B                                          
-VDD                                        |VDD                                        
-VSS                                        |VSS                                        
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_nand2b_1 and sg13g2_nand2b_1 are equivalent.
-
-Circuit 1 cell sg13g2_or2_1 is a black box; will not flatten Circuit 2
-
-Subcircuit pins:
-Circuit 1: sg13g2_or2_1                    |Circuit 2: sg13g2_or2_1                    
--------------------------------------------|-------------------------------------------
-X                                          |X                                          
-A                                          |A                                          
-B                                          |B                                          
-VDD                                        |VDD                                        
-VSS                                        |VSS                                        
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_or2_1 and sg13g2_or2_1 are equivalent.
-
-Circuit 1 cell sg13g2_a21o_1 is a black box; will not flatten Circuit 2
-
-Subcircuit pins:
-Circuit 1: sg13g2_a21o_1                   |Circuit 2: sg13g2_a21o_1                   
--------------------------------------------|-------------------------------------------
-X                                          |X                                          
-A1                                         |A1                                         
-A2                                         |A2                                         
-B1                                         |B1                                         
-VDD                                        |VDD                                        
-VSS                                        |VSS                                        
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_a21o_1 and sg13g2_a21o_1 are equivalent.
-
-Circuit 1 cell sg13g2_and2_1 is a black box; will not flatten Circuit 2
-
-Subcircuit pins:
-Circuit 1: sg13g2_and2_1                   |Circuit 2: sg13g2_and2_1                   
--------------------------------------------|-------------------------------------------
-X                                          |X                                          
-A                                          |A                                          
-B                                          |B                                          
-VDD                                        |VDD                                        
-VSS                                        |VSS                                        
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_and2_1 and sg13g2_and2_1 are equivalent.
-
-Circuit 1 cell sg13g2_nand4_1 is a black box; will not flatten Circuit 2
-
-Subcircuit pins:
-Circuit 1: sg13g2_nand4_1                  |Circuit 2: sg13g2_nand4_1                  
--------------------------------------------|-------------------------------------------
-Y                                          |Y                                          
 A                                          |A                                          
 B                                          |B                                          
 C                                          |C                                          
-D                                          |D                                          
 VDD                                        |VDD                                        
 VSS                                        |VSS                                        
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.
-Device classes sg13g2_nand4_1 and sg13g2_nand4_1 are equivalent.
+Device classes sg13g2_and3_1 and sg13g2_and3_1 are equivalent.
+
+Circuit 1 cell sg13g2_mux2_1 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_mux2_1                   |Circuit 2: sg13g2_mux2_1                   
+-------------------------------------------|-------------------------------------------
+X                                          |X                                          
+A0                                         |A0                                         
+A1                                         |A1                                         
+S                                          |S                                          
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_mux2_1 and sg13g2_mux2_1 are equivalent.
+
+Circuit 1 cell sg13g2_xor2_1 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_xor2_1                   |Circuit 2: sg13g2_xor2_1                   
+-------------------------------------------|-------------------------------------------
+X                                          |X                                          
+A                                          |A                                          
+B                                          |B                                          
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_xor2_1 and sg13g2_xor2_1 are equivalent.
 
 Circuit 1 cell sg13g2_nor4_1 is a black box; will not flatten Circuit 2
 
@@ -398,78 +401,34 @@ VSS                                        |VSS
 Cell pin lists are equivalent.
 Device classes sg13g2_nor4_1 and sg13g2_nor4_1 are equivalent.
 
-Circuit 1 cell sg13g2_nor2b_1 is a black box; will not flatten Circuit 2
+Circuit 1 cell sg13g2_a21o_1 is a black box; will not flatten Circuit 2
 
 Subcircuit pins:
-Circuit 1: sg13g2_nor2b_1                  |Circuit 2: sg13g2_nor2b_1                  
--------------------------------------------|-------------------------------------------
-Y                                          |Y                                          
-A                                          |A                                          
-B_N                                        |B_N                                        
-VDD                                        |VDD                                        
-VSS                                        |VSS                                        
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_nor2b_1 and sg13g2_nor2b_1 are equivalent.
-
-Circuit 1 cell sg13g2_nand2_2 is a black box; will not flatten Circuit 2
-
-Subcircuit pins:
-Circuit 1: sg13g2_nand2_2                  |Circuit 2: sg13g2_nand2_2                  
--------------------------------------------|-------------------------------------------
-Y                                          |Y                                          
-A                                          |A                                          
-B                                          |B                                          
-VDD                                        |VDD                                        
-VSS                                        |VSS                                        
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_nand2_2 and sg13g2_nand2_2 are equivalent.
-
-Circuit 1 cell sg13g2_or4_1 is a black box; will not flatten Circuit 2
-
-Subcircuit pins:
-Circuit 1: sg13g2_or4_1                    |Circuit 2: sg13g2_or4_1                    
+Circuit 1: sg13g2_a21o_1                   |Circuit 2: sg13g2_a21o_1                   
 -------------------------------------------|-------------------------------------------
 X                                          |X                                          
-A                                          |A                                          
-B                                          |B                                          
-C                                          |C                                          
-D                                          |D                                          
+A1                                         |A1                                         
+A2                                         |A2                                         
+B1                                         |B1                                         
 VDD                                        |VDD                                        
 VSS                                        |VSS                                        
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.
-Device classes sg13g2_or4_1 and sg13g2_or4_1 are equivalent.
+Device classes sg13g2_a21o_1 and sg13g2_a21o_1 are equivalent.
 
-Circuit 1 cell sg13g2_nand3b_1 is a black box; will not flatten Circuit 2
+Circuit 1 cell sg13g2_nand2b_1 is a black box; will not flatten Circuit 2
 
 Subcircuit pins:
-Circuit 1: sg13g2_nand3b_1                 |Circuit 2: sg13g2_nand3b_1                 
+Circuit 1: sg13g2_nand2b_1                 |Circuit 2: sg13g2_nand2b_1                 
 -------------------------------------------|-------------------------------------------
 Y                                          |Y                                          
 A_N                                        |A_N                                        
 B                                          |B                                          
-C                                          |C                                          
 VDD                                        |VDD                                        
 VSS                                        |VSS                                        
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.
-Device classes sg13g2_nand3b_1 and sg13g2_nand3b_1 are equivalent.
-
-Circuit 1 cell sg13g2_nor2_2 is a black box; will not flatten Circuit 2
-
-Subcircuit pins:
-Circuit 1: sg13g2_nor2_2                   |Circuit 2: sg13g2_nor2_2                   
--------------------------------------------|-------------------------------------------
-Y                                          |Y                                          
-A                                          |A                                          
-B                                          |B                                          
-VDD                                        |VDD                                        
-VSS                                        |VSS                                        
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_nor2_2 and sg13g2_nor2_2 are equivalent.
+Device classes sg13g2_nand2b_1 and sg13g2_nand2b_1 are equivalent.
 
 Circuit 1 cell sg13g2_and4_1 is a black box; will not flatten Circuit 2
 
@@ -487,10 +446,53 @@ VSS                                        |VSS
 Cell pin lists are equivalent.
 Device classes sg13g2_and4_1 and sg13g2_and4_1 are equivalent.
 
-Circuit 1 cell sg13g2_or3_1 is a black box; will not flatten Circuit 2
+Circuit 1 cell sg13g2_a21oi_2 is a black box; will not flatten Circuit 2
 
 Subcircuit pins:
-Circuit 1: sg13g2_or3_1                    |Circuit 2: sg13g2_or3_1                    
+Circuit 1: sg13g2_a21oi_2                  |Circuit 2: sg13g2_a21oi_2                  
+-------------------------------------------|-------------------------------------------
+Y                                          |Y                                          
+A1                                         |A1                                         
+A2                                         |A2                                         
+B1                                         |B1                                         
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_a21oi_2 and sg13g2_a21oi_2 are equivalent.
+
+Circuit 1 cell sg13g2_and2_1 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_and2_1                   |Circuit 2: sg13g2_and2_1                   
+-------------------------------------------|-------------------------------------------
+X                                          |X                                          
+A                                          |A                                          
+B                                          |B                                          
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_and2_1 and sg13g2_and2_1 are equivalent.
+
+Circuit 1 cell sg13g2_nor2b_1 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_nor2b_1                  |Circuit 2: sg13g2_nor2b_1                  
+-------------------------------------------|-------------------------------------------
+Y                                          |Y                                          
+A                                          |A                                          
+B_N                                        |B_N                                        
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_nor2b_1 and sg13g2_nor2b_1 are equivalent.
+
+Circuit 1 cell sg13g2_or3_2 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_or3_2                    |Circuit 2: sg13g2_or3_2                    
 -------------------------------------------|-------------------------------------------
 X                                          |X                                          
 A                                          |A                                          
@@ -500,7 +502,21 @@ VDD                                        |VDD
 VSS                                        |VSS                                        
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.
-Device classes sg13g2_or3_1 and sg13g2_or3_1 are equivalent.
+Device classes sg13g2_or3_2 and sg13g2_or3_2 are equivalent.
+
+Circuit 1 cell sg13g2_or2_1 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_or2_1                    |Circuit 2: sg13g2_or2_1                    
+-------------------------------------------|-------------------------------------------
+X                                          |X                                          
+A                                          |A                                          
+B                                          |B                                          
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_or2_1 and sg13g2_or2_1 are equivalent.
 
 Circuit 1 cell sg13g2_antennanp is a black box; will not flatten Circuit 2
 
@@ -514,41 +530,54 @@ VSS                                        |VSS
 Cell pin lists are equivalent.
 Device classes sg13g2_antennanp and sg13g2_antennanp are equivalent.
 
-Circuit 1 cell sg13g2_xor2_1 is a black box; will not flatten Circuit 2
+Circuit 1 cell sg13g2_nor2_2 is a black box; will not flatten Circuit 2
 
 Subcircuit pins:
-Circuit 1: sg13g2_xor2_1                   |Circuit 2: sg13g2_xor2_1                   
+Circuit 1: sg13g2_nor2_2                   |Circuit 2: sg13g2_nor2_2                   
 -------------------------------------------|-------------------------------------------
-X                                          |X                                          
+Y                                          |Y                                          
 A                                          |A                                          
 B                                          |B                                          
 VDD                                        |VDD                                        
 VSS                                        |VSS                                        
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.
-Device classes sg13g2_xor2_1 and sg13g2_xor2_1 are equivalent.
+Device classes sg13g2_nor2_2 and sg13g2_nor2_2 are equivalent.
 
-Circuit 1 cell sg13g2_and3_1 is a black box; will not flatten Circuit 2
+Circuit 1 cell sg13g2_nand3b_1 is a black box; will not flatten Circuit 2
 
 Subcircuit pins:
-Circuit 1: sg13g2_and3_1                   |Circuit 2: sg13g2_and3_1                   
+Circuit 1: sg13g2_nand3b_1                 |Circuit 2: sg13g2_nand3b_1                 
 -------------------------------------------|-------------------------------------------
-X                                          |X                                          
-A                                          |A                                          
+Y                                          |Y                                          
+A_N                                        |A_N                                        
 B                                          |B                                          
 C                                          |C                                          
 VDD                                        |VDD                                        
 VSS                                        |VSS                                        
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.
-Device classes sg13g2_and3_1 and sg13g2_and3_1 are equivalent.
+Device classes sg13g2_nand3b_1 and sg13g2_nand3b_1 are equivalent.
 
-Circuit 1 cell sg13g2_nor4_2 is a black box; will not flatten Circuit 2
+Circuit 1 cell sg13g2_dlygate4sd2_1 is a black box; will not flatten Circuit 2
 
 Subcircuit pins:
-Circuit 1: sg13g2_nor4_2                   |Circuit 2: sg13g2_nor4_2                   
+Circuit 1: sg13g2_dlygate4sd2_1            |Circuit 2: sg13g2_dlygate4sd2_1            
 -------------------------------------------|-------------------------------------------
-Y                                          |Y                                          
+X                                          |X                                          
+A                                          |A                                          
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_dlygate4sd2_1 and sg13g2_dlygate4sd2_1 are equivalent.
+
+Circuit 1 cell sg13g2_or4_2 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_or4_2                    |Circuit 2: sg13g2_or4_2                    
+-------------------------------------------|-------------------------------------------
+X                                          |X                                          
 A                                          |A                                          
 B                                          |B                                          
 C                                          |C                                          
@@ -557,51 +586,38 @@ VDD                                        |VDD
 VSS                                        |VSS                                        
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.
-Device classes sg13g2_nor4_2 and sg13g2_nor4_2 are equivalent.
+Device classes sg13g2_or4_2 and sg13g2_or4_2 are equivalent.
 
-Circuit 1 cell sg13g2_nand2b_2 is a black box; will not flatten Circuit 2
+Circuit 1 cell sg13g2_mux2_2 is a black box; will not flatten Circuit 2
 
 Subcircuit pins:
-Circuit 1: sg13g2_nand2b_2                 |Circuit 2: sg13g2_nand2b_2                 
+Circuit 1: sg13g2_mux2_2                   |Circuit 2: sg13g2_mux2_2                   
 -------------------------------------------|-------------------------------------------
-Y                                          |Y                                          
-A_N                                        |A_N                                        
-B                                          |B                                          
+X                                          |X                                          
+A0                                         |A0                                         
+A1                                         |A1                                         
+S                                          |S                                          
 VDD                                        |VDD                                        
 VSS                                        |VSS                                        
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.
-Device classes sg13g2_nand2b_2 and sg13g2_nand2b_2 are equivalent.
+Device classes sg13g2_mux2_2 and sg13g2_mux2_2 are equivalent.
 
-Circuit 1 cell sg13g2_nor3_2 is a black box; will not flatten Circuit 2
-
-Subcircuit pins:
-Circuit 1: sg13g2_nor3_2                   |Circuit 2: sg13g2_nor3_2                   
--------------------------------------------|-------------------------------------------
-Y                                          |Y                                          
-A                                          |A                                          
-B                                          |B                                          
-C                                          |C                                          
-VDD                                        |VDD                                        
-VSS                                        |VSS                                        
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_nor3_2 and sg13g2_nor3_2 are equivalent.
-
-Circuit 1 cell sg13g2_and3_2 is a black box; will not flatten Circuit 2
+Circuit 1 cell sg13g2_or4_1 is a black box; will not flatten Circuit 2
 
 Subcircuit pins:
-Circuit 1: sg13g2_and3_2                   |Circuit 2: sg13g2_and3_2                   
+Circuit 1: sg13g2_or4_1                    |Circuit 2: sg13g2_or4_1                    
 -------------------------------------------|-------------------------------------------
 X                                          |X                                          
 A                                          |A                                          
 B                                          |B                                          
 C                                          |C                                          
+D                                          |D                                          
 VDD                                        |VDD                                        
 VSS                                        |VSS                                        
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.
-Device classes sg13g2_and3_2 and sg13g2_and3_2 are equivalent.
+Device classes sg13g2_or4_1 and sg13g2_or4_1 are equivalent.
 
 Circuit 1 cell sg13g2_buf_16 is a black box; will not flatten Circuit 2
 
@@ -629,20 +645,103 @@ VSS                                        |VSS
 Cell pin lists are equivalent.
 Device classes sg13g2_inv_2 and sg13g2_inv_2 are equivalent.
 
-Circuit 1 cell sg13g2_a21oi_2 is a black box; will not flatten Circuit 2
+Circuit 1 cell sg13g2_nand2_2 is a black box; will not flatten Circuit 2
 
 Subcircuit pins:
-Circuit 1: sg13g2_a21oi_2                  |Circuit 2: sg13g2_a21oi_2                  
+Circuit 1: sg13g2_nand2_2                  |Circuit 2: sg13g2_nand2_2                  
 -------------------------------------------|-------------------------------------------
 Y                                          |Y                                          
-A1                                         |A1                                         
-A2                                         |A2                                         
-B1                                         |B1                                         
+A                                          |A                                          
+B                                          |B                                          
 VDD                                        |VDD                                        
 VSS                                        |VSS                                        
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.
-Device classes sg13g2_a21oi_2 and sg13g2_a21oi_2 are equivalent.
+Device classes sg13g2_nand2_2 and sg13g2_nand2_2 are equivalent.
+
+Circuit 1 cell sg13g2_inv_4 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_inv_4                    |Circuit 2: sg13g2_inv_4                    
+-------------------------------------------|-------------------------------------------
+Y                                          |Y                                          
+A                                          |A                                          
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_inv_4 and sg13g2_inv_4 are equivalent.
+
+Circuit 1 cell sg13g2_nor3_2 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_nor3_2                   |Circuit 2: sg13g2_nor3_2                   
+-------------------------------------------|-------------------------------------------
+Y                                          |Y                                          
+A                                          |A                                          
+B                                          |B                                          
+C                                          |C                                          
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_nor3_2 and sg13g2_nor3_2 are equivalent.
+
+Circuit 1 cell sg13g2_dlygate4sd3_1 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_dlygate4sd3_1            |Circuit 2: sg13g2_dlygate4sd3_1            
+-------------------------------------------|-------------------------------------------
+X                                          |X                                          
+A                                          |A                                          
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_dlygate4sd3_1 and sg13g2_dlygate4sd3_1 are equivalent.
+
+Circuit 1 cell sg13g2_and2_2 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_and2_2                   |Circuit 2: sg13g2_and2_2                   
+-------------------------------------------|-------------------------------------------
+X                                          |X                                          
+A                                          |A                                          
+B                                          |B                                          
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_and2_2 and sg13g2_and2_2 are equivalent.
+
+Circuit 1 cell sg13g2_nand2b_2 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_nand2b_2                 |Circuit 2: sg13g2_nand2b_2                 
+-------------------------------------------|-------------------------------------------
+Y                                          |Y                                          
+A_N                                        |A_N                                        
+B                                          |B                                          
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_nand2b_2 and sg13g2_nand2b_2 are equivalent.
+
+Circuit 1 cell sg13g2_and3_2 is a black box; will not flatten Circuit 2
+
+Subcircuit pins:
+Circuit 1: sg13g2_and3_2                   |Circuit 2: sg13g2_and3_2                   
+-------------------------------------------|-------------------------------------------
+X                                          |X                                          
+A                                          |A                                          
+B                                          |B                                          
+C                                          |C                                          
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_and3_2 and sg13g2_and3_2 are equivalent.
 
 Circuit 1 cell sg13g2_a21o_2 is a black box; will not flatten Circuit 2
 
@@ -659,32 +758,6 @@ VSS                                        |VSS
 Cell pin lists are equivalent.
 Device classes sg13g2_a21o_2 and sg13g2_a21o_2 are equivalent.
 
-Circuit 1 cell sg13g2_inv_4 is a black box; will not flatten Circuit 2
-
-Subcircuit pins:
-Circuit 1: sg13g2_inv_4                    |Circuit 2: sg13g2_inv_4                    
--------------------------------------------|-------------------------------------------
-Y                                          |Y                                          
-A                                          |A                                          
-VDD                                        |VDD                                        
-VSS                                        |VSS                                        
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_inv_4 and sg13g2_inv_4 are equivalent.
-
-Circuit 1 cell sg13g2_dlygate4sd2_1 is a black box; will not flatten Circuit 2
-
-Subcircuit pins:
-Circuit 1: sg13g2_dlygate4sd2_1            |Circuit 2: sg13g2_dlygate4sd2_1            
--------------------------------------------|-------------------------------------------
-X                                          |X                                          
-A                                          |A                                          
-VDD                                        |VDD                                        
-VSS                                        |VSS                                        
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_dlygate4sd2_1 and sg13g2_dlygate4sd2_1 are equivalent.
-
 Circuit 1 cell sg13g2_nor2b_2 is a black box; will not flatten Circuit 2
 
 Subcircuit pins:
@@ -699,93 +772,67 @@ VSS                                        |VSS
 Cell pin lists are equivalent.
 Device classes sg13g2_nor2b_2 and sg13g2_nor2b_2 are equivalent.
 
-Circuit 1 cell sg13g2_or4_2 is a black box; will not flatten Circuit 2
-
-Subcircuit pins:
-Circuit 1: sg13g2_or4_2                    |Circuit 2: sg13g2_or4_2                    
--------------------------------------------|-------------------------------------------
-X                                          |X                                          
-A                                          |A                                          
-B                                          |B                                          
-C                                          |C                                          
-D                                          |D                                          
-VDD                                        |VDD                                        
-VSS                                        |VSS                                        
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_or4_2 and sg13g2_or4_2 are equivalent.
-
-Circuit 1 cell sg13g2_dlygate4sd3_1 is a black box; will not flatten Circuit 2
-
-Subcircuit pins:
-Circuit 1: sg13g2_dlygate4sd3_1            |Circuit 2: sg13g2_dlygate4sd3_1            
--------------------------------------------|-------------------------------------------
-X                                          |X                                          
-A                                          |A                                          
-VDD                                        |VDD                                        
-VSS                                        |VSS                                        
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_dlygate4sd3_1 and sg13g2_dlygate4sd3_1 are equivalent.
-
-Class dw_frontend_top (0):  Merged 30080 parallel devices.
-Class dw_frontend_top (1):  Merged 30080 parallel devices.
+Class dw_frontend_top (0):  Merged 30210 parallel devices.
+Class dw_frontend_top (1):  Merged 30210 parallel devices.
 Subcircuit summary:
 Circuit 1: dw_frontend_top                 |Circuit 2: dw_frontend_top                 
 -------------------------------------------|-------------------------------------------
-sg13g2_o21ai_1 (2300)                      |sg13g2_o21ai_1 (2300)                      
-sg13g2_decap_4 (5188->1)                   |sg13g2_decap_4 (5188->1)                   
-sg13g2_decap_8 (9357->1)                   |sg13g2_decap_8 (9357->1)                   
-sg13g2_buf_8 (662)                         |sg13g2_buf_8 (662)                         
-sg13g2_fill_1 (8148->1)                    |sg13g2_fill_1 (8148->1)                    
-sg13g2_nand3_1 (2158)                      |sg13g2_nand3_1 (2158)                      
-sg13g2_fill_2 (7385->1)                    |sg13g2_fill_2 (7385->1)                    
-sg13g2_tiehi (3011)                        |sg13g2_tiehi (3011)                        
-sg13g2_a21oi_1 (1814)                      |sg13g2_a21oi_1 (1814)                      
-sg13g2_mux4_1 (594)                        |sg13g2_mux4_1 (594)                        
-sg13g2_nor3_1 (486)                        |sg13g2_nor3_1 (486)                        
-sg13g2_nand2_1 (2910)                      |sg13g2_nand2_1 (2910)                      
-sg13g2_mux2_1 (575)                        |sg13g2_mux2_1 (575)                        
-sg13g2_buf_1 (4187)                        |sg13g2_buf_1 (4187)                        
-sg13g2_buf_2 (507)                         |sg13g2_buf_2 (507)                         
-sg13g2_a221oi_1 (375)                      |sg13g2_a221oi_1 (375)                      
+sg13g2_fill_1 (7884->1)                    |sg13g2_fill_1 (7884->1)                    
+sg13g2_buf_2 (407)                         |sg13g2_buf_2 (407)                         
+sg13g2_decap_8 (9845->1)                   |sg13g2_decap_8 (9845->1)                   
+sg13g2_fill_2 (7245->1)                    |sg13g2_fill_2 (7245->1)                    
+sg13g2_buf_1 (4282)                        |sg13g2_buf_1 (4282)                        
+sg13g2_nand2_1 (3092)                      |sg13g2_nand2_1 (3092)                      
+sg13g2_tiehi (3013)                        |sg13g2_tiehi (3013)                        
+sg13g2_o21ai_1 (2464)                      |sg13g2_o21ai_1 (2464)                      
+sg13g2_a221oi_1 (342)                      |sg13g2_a221oi_1 (342)                      
+sg13g2_decap_4 (5225->1)                   |sg13g2_decap_4 (5225->1)                   
+sg13g2_buf_8 (645)                         |sg13g2_buf_8 (645)                         
+sg13g2_xnor2_1 (668)                       |sg13g2_xnor2_1 (668)                       
+sg13g2_nand4_1 (185)                       |sg13g2_nand4_1 (185)                       
+sg13g2_nor2_1 (1757)                       |sg13g2_nor2_1 (1757)                       
+sg13g2_a21oi_1 (1774)                      |sg13g2_a21oi_1 (1774)                      
+sg13g2_nor4_2 (20)                         |sg13g2_nor4_2 (20)                         
+sg13g2_nand3_1 (1909)                      |sg13g2_nand3_1 (1909)                      
+sg13g2_buf_4 (339)                         |sg13g2_buf_4 (339)                         
+sg13g2_mux4_1 (531)                        |sg13g2_mux4_1 (531)                        
+sg13g2_a22oi_1 (626)                       |sg13g2_a22oi_1 (626)                       
+sg13g2_or3_1 (89)                          |sg13g2_or3_1 (89)                          
+sg13g2_nor3_1 (398)                        |sg13g2_nor3_1 (398)                        
 sg13g2_inv_1 (341)                         |sg13g2_inv_1 (341)                         
-sg13g2_xnor2_1 (661)                       |sg13g2_xnor2_1 (661)                       
-sg13g2_nor2_1 (1946)                       |sg13g2_nor2_1 (1946)                       
-sg13g2_a22oi_1 (543)                       |sg13g2_a22oi_1 (543)                       
-sg13g2_dfrbpq_1 (3012)                     |sg13g2_dfrbpq_1 (3012)                     
-sg13g2_buf_4 (322)                         |sg13g2_buf_4 (322)                         
-sg13g2_nand2b_1 (404)                      |sg13g2_nand2b_1 (404)                      
-sg13g2_or2_1 (163)                         |sg13g2_or2_1 (163)                         
-sg13g2_a21o_1 (317)                        |sg13g2_a21o_1 (317)                        
-sg13g2_and2_1 (351)                        |sg13g2_and2_1 (351)                        
-sg13g2_nand4_1 (214)                       |sg13g2_nand4_1 (214)                       
-sg13g2_nor4_1 (162)                        |sg13g2_nor4_1 (162)                        
-sg13g2_nor2b_1 (186)                       |sg13g2_nor2b_1 (186)                       
-sg13g2_nand2_2 (8)                         |sg13g2_nand2_2 (8)                         
-sg13g2_or4_1 (63)                          |sg13g2_or4_1 (63)                          
-sg13g2_nand3b_1 (60)                       |sg13g2_nand3b_1 (60)                       
-sg13g2_nor2_2 (25)                         |sg13g2_nor2_2 (25)                         
-sg13g2_and4_1 (85)                         |sg13g2_and4_1 (85)                         
-sg13g2_or3_1 (95)                          |sg13g2_or3_1 (95)                          
-sg13g2_antennanp (16->10)                  |sg13g2_antennanp (16->10)                  
-sg13g2_xor2_1 (248)                        |sg13g2_xor2_1 (248)                        
-sg13g2_and3_1 (103)                        |sg13g2_and3_1 (103)                        
-sg13g2_nor4_2 (17)                         |sg13g2_nor4_2 (17)                         
-sg13g2_nand2b_2 (3)                        |sg13g2_nand2b_2 (3)                        
-sg13g2_nor3_2 (17)                         |sg13g2_nor3_2 (17)                         
-sg13g2_and3_2 (15)                         |sg13g2_and3_2 (15)                         
-sg13g2_buf_16 (13)                         |sg13g2_buf_16 (13)                         
-sg13g2_inv_2 (7)                           |sg13g2_inv_2 (7)                           
-sg13g2_a21oi_2 (21)                        |sg13g2_a21oi_2 (21)                        
-sg13g2_a21o_2 (4)                          |sg13g2_a21o_2 (4)                          
-sg13g2_inv_4 (2)                           |sg13g2_inv_4 (2)                           
-sg13g2_dlygate4sd2_1 (1)                   |sg13g2_dlygate4sd2_1 (1)                   
-sg13g2_nor2b_2 (1)                         |sg13g2_nor2b_2 (1)                         
+sg13g2_dfrbpq_1 (3014)                     |sg13g2_dfrbpq_1 (3014)                     
+sg13g2_and3_1 (104)                        |sg13g2_and3_1 (104)                        
+sg13g2_mux2_1 (622)                        |sg13g2_mux2_1 (622)                        
+sg13g2_xor2_1 (232)                        |sg13g2_xor2_1 (232)                        
+sg13g2_nor4_1 (137)                        |sg13g2_nor4_1 (137)                        
+sg13g2_a21o_1 (334)                        |sg13g2_a21o_1 (334)                        
+sg13g2_nand2b_1 (268)                      |sg13g2_nand2b_1 (268)                      
+sg13g2_and4_1 (67)                         |sg13g2_and4_1 (67)                         
+sg13g2_a21oi_2 (23)                        |sg13g2_a21oi_2 (23)                        
+sg13g2_and2_1 (348)                        |sg13g2_and2_1 (348)                        
+sg13g2_nor2b_1 (159)                       |sg13g2_nor2b_1 (159)                       
+sg13g2_or3_2 (3)                           |sg13g2_or3_2 (3)                           
+sg13g2_or2_1 (146)                         |sg13g2_or2_1 (146)                         
+sg13g2_antennanp (22->7)                   |sg13g2_antennanp (22->7)                   
+sg13g2_nor2_2 (14)                         |sg13g2_nor2_2 (14)                         
+sg13g2_nand3b_1 (66)                       |sg13g2_nand3b_1 (66)                       
+sg13g2_dlygate4sd2_1 (4)                   |sg13g2_dlygate4sd2_1 (4)                   
 sg13g2_or4_2 (1)                           |sg13g2_or4_2 (1)                           
-sg13g2_dlygate4sd3_1 (3)                   |sg13g2_dlygate4sd3_1 (3)                   
-Number of devices: 29007                   |Number of devices: 29007                   
-Number of nets: 29002                      |Number of nets: 29002                      
+sg13g2_mux2_2 (5)                          |sg13g2_mux2_2 (5)                          
+sg13g2_or4_1 (66)                          |sg13g2_or4_1 (66)                          
+sg13g2_buf_16 (17)                         |sg13g2_buf_16 (17)                         
+sg13g2_inv_2 (9)                           |sg13g2_inv_2 (9)                           
+sg13g2_nand2_2 (14)                        |sg13g2_nand2_2 (14)                        
+sg13g2_inv_4 (4)                           |sg13g2_inv_4 (4)                           
+sg13g2_nor3_2 (8)                          |sg13g2_nor3_2 (8)                          
+sg13g2_dlygate4sd3_1 (2)                   |sg13g2_dlygate4sd3_1 (2)                   
+sg13g2_and2_2 (2)                          |sg13g2_and2_2 (2)                          
+sg13g2_nand2b_2 (2)                        |sg13g2_nand2b_2 (2)                        
+sg13g2_and3_2 (12)                         |sg13g2_and3_2 (12)                         
+sg13g2_a21o_2 (2)                          |sg13g2_a21o_2 (2)                          
+sg13g2_nor2b_2 (1)                         |sg13g2_nor2b_2 (1)                         
+Number of devices: 28579                   |Number of devices: 28579                   
+Number of nets: 28611                      |Number of nets: 28611                      
 ---------------------------------------------------------------------------------------
 Netlists match uniquely.
 
@@ -799,18 +846,233 @@ spi_mosi_i                                 |spi_mosi_i
 spi_cs_ni                                  |spi_cs_ni                                  
 pdm_i                                      |pdm_i                                      
 test_mode_i                                |test_mode_i                                
+gru_busy_i                                 |gru_busy_i                                 
+ext_rdata_i[19]                            |ext_rdata_i[19]                            
+ext_rdata_i[20]                            |ext_rdata_i[20]                            
+ext_rdata_i[22]                            |ext_rdata_i[22]                            
+ext_rdata_i[25]                            |ext_rdata_i[25]                            
+ext_rdata_i[29]                            |ext_rdata_i[29]                            
+ext_rdata_i[15]                            |ext_rdata_i[15]                            
+ext_rdata_i[23]                            |ext_rdata_i[23]                            
+ext_rdata_i[27]                            |ext_rdata_i[27]                            
+ext_rdata_i[31]                            |ext_rdata_i[31]                            
+wake_i                                     |wake_i                                     
+ext_rdata_i[18]                            |ext_rdata_i[18]                            
+ext_rdata_i[26]                            |ext_rdata_i[26]                            
+ext_rdata_i[30]                            |ext_rdata_i[30]                            
+ext_rdata_i[6]                             |ext_rdata_i[6]                             
+ext_rdata_i[24]                            |ext_rdata_i[24]                            
+ext_rdata_i[10]                            |ext_rdata_i[10]                            
+ext_rdata_i[1]                             |ext_rdata_i[1]                             
+ext_rdata_i[28]                            |ext_rdata_i[28]                            
+ext_rdata_i[4]                             |ext_rdata_i[4]                             
+ext_rdata_i[8]                             |ext_rdata_i[8]                             
+ext_rdata_i[9]                             |ext_rdata_i[9]                             
+ext_rdata_i[12]                            |ext_rdata_i[12]                            
+ext_rdata_i[14]                            |ext_rdata_i[14]                            
+ext_rdata_i[5]                             |ext_rdata_i[5]                             
+ext_rdata_i[21]                            |ext_rdata_i[21]                            
+ext_rdata_i[2]                             |ext_rdata_i[2]                             
+ext_rdata_i[16]                            |ext_rdata_i[16]                            
+ext_rdata_i[7]                             |ext_rdata_i[7]                             
+ext_rdata_i[13]                            |ext_rdata_i[13]                            
+ext_rdata_i[3]                             |ext_rdata_i[3]                             
+ext_rdata_i[11]                            |ext_rdata_i[11]                            
+ext_rdata_i[0]                             |ext_rdata_i[0]                             
+ext_rdata_i[17]                            |ext_rdata_i[17]                            
+ext_addr_o[15]                             |ext_addr_o[15]                             
+wake_pend_o                                |wake_pend_o                                
+ext_addr_o[13]                             |ext_addr_o[13]                             
 mic_clk_en_o                               |mic_clk_en_o                               
+ext_addr_o[10]                             |ext_addr_o[10]                             
+ext_addr_o[11]                             |ext_addr_o[11]                             
+ext_wdata_o[26]                            |ext_wdata_o[26]                            
+ext_wdata_o[27]                            |ext_wdata_o[27]                            
+ext_addr_o[0]                              |ext_addr_o[0]                              
+ext_addr_o[5]                              |ext_addr_o[5]                              
+ext_wdata_o[15]                            |ext_wdata_o[15]                            
+ext_wdata_o[25]                            |ext_wdata_o[25]                            
+ext_addr_o[6]                              |ext_addr_o[6]                              
+ext_wdata_o[10]                            |ext_wdata_o[10]                            
+ext_wdata_o[11]                            |ext_wdata_o[11]                            
+ext_wdata_o[13]                            |ext_wdata_o[13]                            
+ext_wdata_o[14]                            |ext_wdata_o[14]                            
+ext_wdata_o[23]                            |ext_wdata_o[23]                            
+ext_wdata_o[0]                             |ext_wdata_o[0]                             
+ext_wdata_o[3]                             |ext_wdata_o[3]                             
+ext_addr_o[4]                              |ext_addr_o[4]                              
+ext_wdata_o[16]                            |ext_wdata_o[16]                            
+ext_wdata_o[1]                             |ext_wdata_o[1]                             
+ext_wdata_o[24]                            |ext_wdata_o[24]                            
+ext_wdata_o[29]                            |ext_wdata_o[29]                            
+ext_rd_o                                   |ext_rd_o                                   
 spi_miso_o                                 |spi_miso_o                                 
-frame_o                                    |frame_o                                    
+ext_wdata_o[17]                            |ext_wdata_o[17]                            
+ext_wdata_o[18]                            |ext_wdata_o[18]                            
+ext_wdata_o[19]                            |ext_wdata_o[19]                            
+ext_wdata_o[21]                            |ext_wdata_o[21]                            
+ext_wdata_o[22]                            |ext_wdata_o[22]                            
+ext_wdata_o[2]                             |ext_wdata_o[2]                             
+ext_wdata_o[31]                            |ext_wdata_o[31]                            
+ext_wdata_o[4]                             |ext_wdata_o[4]                             
+ext_wdata_o[5]                             |ext_wdata_o[5]                             
+ext_wdata_o[6]                             |ext_wdata_o[6]                             
+ext_wdata_o[7]                             |ext_wdata_o[7]                             
+ext_wdata_o[8]                             |ext_wdata_o[8]                             
+ext_wdata_o[9]                             |ext_wdata_o[9]                             
+ext_addr_o[12]                             |ext_addr_o[12]                             
+ext_addr_o[14]                             |ext_addr_o[14]                             
+ext_addr_o[9]                              |ext_addr_o[9]                              
+ext_wdata_o[12]                            |ext_wdata_o[12]                            
+ext_wdata_o[20]                            |ext_wdata_o[20]                            
+ext_wdata_o[28]                            |ext_wdata_o[28]                            
 irq_o                                      |irq_o                                      
+frame_o                                    |frame_o                                    
+ext_addr_o[1]                              |ext_addr_o[1]                              
+ext_addr_o[2]                              |ext_addr_o[2]                              
+ext_addr_o[3]                              |ext_addr_o[3]                              
+ext_wr_o                                   |ext_wr_o                                   
+dbg_o[0]                                   |dbg_o[0]                                   
+dbg_o[1]                                   |dbg_o[1]                                   
+dbg_o[2]                                   |dbg_o[2]                                   
 dbg_o[3]                                   |dbg_o[3]                                   
 dbg_o[4]                                   |dbg_o[4]                                   
 dbg_o[5]                                   |dbg_o[5]                                   
 dbg_o[6]                                   |dbg_o[6]                                   
 dbg_o[7]                                   |dbg_o[7]                                   
-dbg_o[0]                                   |dbg_o[0]                                   
-dbg_o[1]                                   |dbg_o[1]                                   
-dbg_o[2]                                   |dbg_o[2]                                   
+ext_addr_o[8]                              |ext_addr_o[8]                              
+ext_addr_o[7]                              |ext_addr_o[7]                              
+feat_o[118]                                |feat_o[118]                                
+feat_o[127]                                |feat_o[127]                                
+feat_o[126]                                |feat_o[126]                                
+feat_o[106]                                |feat_o[106]                                
+feat_o[125]                                |feat_o[125]                                
+feat_o[115]                                |feat_o[115]                                
+feat_o[124]                                |feat_o[124]                                
+feat_o[38]                                 |feat_o[38]                                 
+feat_o[28]                                 |feat_o[28]                                 
+feat_o[18]                                 |feat_o[18]                                 
+feat_o[123]                                |feat_o[123]                                
+feat_o[57]                                 |feat_o[57]                                 
+feat_o[37]                                 |feat_o[37]                                 
+feat_o[17]                                 |feat_o[17]                                 
+feat_o[56]                                 |feat_o[56]                                 
+feat_o[36]                                 |feat_o[36]                                 
+feat_o[16]                                 |feat_o[16]                                 
+feat_o[121]                                |feat_o[121]                                
+feat_o[55]                                 |feat_o[55]                                 
+feat_o[35]                                 |feat_o[35]                                 
+feat_o[25]                                 |feat_o[25]                                 
+feat_o[120]                                |feat_o[120]                                
+feat_o[66]                                 |feat_o[66]                                 
+feat_o[74]                                 |feat_o[74]                                 
+feat_o[64]                                 |feat_o[64]                                 
+feat_o[100]                                |feat_o[100]                                
+feat_o[44]                                 |feat_o[44]                                 
+feat_o[63]                                 |feat_o[63]                                 
+feat_o[24]                                 |feat_o[24]                                 
+feat_o[53]                                 |feat_o[53]                                 
+feat_o[54]                                 |feat_o[54]                                 
+feat_o[109]                                |feat_o[109]                                
+feat_o[33]                                 |feat_o[33]                                 
+feat_o[117]                                |feat_o[117]                                
+feat_o[119]                                |feat_o[119]                                
+feat_o[62]                                 |feat_o[62]                                 
+feat_o[108]                                |feat_o[108]                                
+feat_o[116]                                |feat_o[116]                                
+feat_o[52]                                 |feat_o[52]                                 
+feat_o[60]                                 |feat_o[60]                                 
+feat_o[40]                                 |feat_o[40]                                 
+feat_o[30]                                 |feat_o[30]                                 
+feat_o[5]                                  |feat_o[5]                                  
+feat_o[4]                                  |feat_o[4]                                  
+feat_o[3]                                  |feat_o[3]                                  
+feat_o[59]                                 |feat_o[59]                                 
+feat_o[61]                                 |feat_o[61]                                 
+feat_o[102]                                |feat_o[102]                                
+feat_o[103]                                |feat_o[103]                                
+feat_o[101]                                |feat_o[101]                                
+feat_o[104]                                |feat_o[104]                                
+feat_o[105]                                |feat_o[105]                                
+feat_o[107]                                |feat_o[107]                                
+feat_o[110]                                |feat_o[110]                                
+feat_o[111]                                |feat_o[111]                                
+feat_o[122]                                |feat_o[122]                                
+feat_o[31]                                 |feat_o[31]                                 
+feat_o[32]                                 |feat_o[32]                                 
+feat_o[34]                                 |feat_o[34]                                 
+feat_o[42]                                 |feat_o[42]                                 
+feat_o[43]                                 |feat_o[43]                                 
+feat_o[41]                                 |feat_o[41]                                 
+feat_o[45]                                 |feat_o[45]                                 
+feat_o[46]                                 |feat_o[46]                                 
+feat_o[47]                                 |feat_o[47]                                 
+feat_o[48]                                 |feat_o[48]                                 
+feat_o[49]                                 |feat_o[49]                                 
+feat_o[51]                                 |feat_o[51]                                 
+feat_o[58]                                 |feat_o[58]                                 
+feat_o[67]                                 |feat_o[67]                                 
+feat_o[84]                                 |feat_o[84]                                 
+feat_o[39]                                 |feat_o[39]                                 
+feat_o[50]                                 |feat_o[50]                                 
+gru_en_o                                   |gru_en_o                                   
+feat_o[92]                                 |feat_o[92]                                 
+feat_o[82]                                 |feat_o[82]                                 
+feat_o[81]                                 |feat_o[81]                                 
+feat_valid_o                               |feat_valid_o                               
+feat_o[80]                                 |feat_o[80]                                 
+feat_o[19]                                 |feat_o[19]                                 
+feat_o[1]                                  |feat_o[1]                                  
+feat_o[6]                                  |feat_o[6]                                  
+feat_o[7]                                  |feat_o[7]                                  
+feat_o[8]                                  |feat_o[8]                                  
+feat_o[99]                                 |feat_o[99]                                 
+feat_o[98]                                 |feat_o[98]                                 
+feat_o[23]                                 |feat_o[23]                                 
+feat_o[88]                                 |feat_o[88]                                 
+ext_wdata_o[30]                            |ext_wdata_o[30]                            
+feat_o[114]                                |feat_o[114]                                
+feat_o[93]                                 |feat_o[93]                                 
+feat_o[97]                                 |feat_o[97]                                 
+feat_o[87]                                 |feat_o[87]                                 
+feat_o[65]                                 |feat_o[65]                                 
+feat_o[77]                                 |feat_o[77]                                 
+feat_o[113]                                |feat_o[113]                                
+feat_o[14]                                 |feat_o[14]                                 
+feat_o[15]                                 |feat_o[15]                                 
+feat_o[0]                                  |feat_o[0]                                  
+feat_o[96]                                 |feat_o[96]                                 
+feat_o[21]                                 |feat_o[21]                                 
+feat_o[86]                                 |feat_o[86]                                 
+feat_o[12]                                 |feat_o[12]                                 
+feat_o[20]                                 |feat_o[20]                                 
+feat_o[68]                                 |feat_o[68]                                 
+feat_o[75]                                 |feat_o[75]                                 
+feat_o[76]                                 |feat_o[76]                                 
+feat_o[83]                                 |feat_o[83]                                 
+feat_o[10]                                 |feat_o[10]                                 
+feat_o[112]                                |feat_o[112]                                
+feat_o[13]                                 |feat_o[13]                                 
+feat_o[26]                                 |feat_o[26]                                 
+feat_o[27]                                 |feat_o[27]                                 
+feat_o[29]                                 |feat_o[29]                                 
+feat_o[2]                                  |feat_o[2]                                  
+feat_o[70]                                 |feat_o[70]                                 
+feat_o[71]                                 |feat_o[71]                                 
+feat_o[69]                                 |feat_o[69]                                 
+feat_o[72]                                 |feat_o[72]                                 
+feat_o[73]                                 |feat_o[73]                                 
+feat_o[78]                                 |feat_o[78]                                 
+feat_o[79]                                 |feat_o[79]                                 
+feat_o[90]                                 |feat_o[90]                                 
+feat_o[91]                                 |feat_o[91]                                 
+feat_o[95]                                 |feat_o[95]                                 
+feat_o[11]                                 |feat_o[11]                                 
+feat_o[9]                                  |feat_o[9]                                  
+feat_o[22]                                 |feat_o[22]                                 
+feat_o[85]                                 |feat_o[85]                                 
+feat_o[89]                                 |feat_o[89]                                 
+feat_o[94]                                 |feat_o[94]                                 
 VDD                                        |VDD                                        
 VSS                                        |VSS                                        
 ---------------------------------------------------------------------------------------
@@ -819,7 +1081,7 @@ Device classes dw_frontend_top and dw_frontend_top are equivalent.
 
 The following subcircuits were treated as black boxes,
 and their contents were not compared:
-  Circuit (1): sg13g2_o21ai_1 sg13g2_decap_4 sg13g2_decap_8 sg13g2_buf_8 sg13g2_nand3_1 sg13g2_tiehi sg13g2_a21oi_1 sg13g2_mux4_1 sg13g2_nor3_1 sg13g2_nand2_1 sg13g2_mux2_1 sg13g2_buf_1 sg13g2_buf_2 sg13g2_a221oi_1 sg13g2_inv_1 sg13g2_xnor2_1 sg13g2_nor2_1 sg13g2_a22oi_1 sg13g2_dfrbpq_1 sg13g2_buf_4 sg13g2_nand2b_1 sg13g2_or2_1 sg13g2_a21o_1 sg13g2_and2_1 sg13g2_nand4_1 sg13g2_nor4_1 sg13g2_nor2b_1 sg13g2_nand2_2 sg13g2_or4_1 sg13g2_nand3b_1 sg13g2_nor2_2 sg13g2_and4_1 sg13g2_or3_1 sg13g2_antennanp sg13g2_xor2_1 sg13g2_and3_1 sg13g2_nor4_2 sg13g2_nand2b_2 sg13g2_nor3_2 sg13g2_and3_2 sg13g2_buf_16 sg13g2_inv_2 sg13g2_a21oi_2 sg13g2_a21o_2 sg13g2_inv_4 sg13g2_dlygate4sd2_1 sg13g2_nor2b_2 sg13g2_or4_2 sg13g2_dlygate4sd3_1
+  Circuit (1): sg13g2_buf_2 sg13g2_decap_8 sg13g2_buf_1 sg13g2_nand2_1 sg13g2_tiehi sg13g2_o21ai_1 sg13g2_a221oi_1 sg13g2_decap_4 sg13g2_buf_8 sg13g2_xnor2_1 sg13g2_nand4_1 sg13g2_nor2_1 sg13g2_a21oi_1 sg13g2_nor4_2 sg13g2_nand3_1 sg13g2_buf_4 sg13g2_mux4_1 sg13g2_a22oi_1 sg13g2_or3_1 sg13g2_nor3_1 sg13g2_inv_1 sg13g2_dfrbpq_1 sg13g2_and3_1 sg13g2_mux2_1 sg13g2_xor2_1 sg13g2_nor4_1 sg13g2_a21o_1 sg13g2_nand2b_1 sg13g2_and4_1 sg13g2_a21oi_2 sg13g2_and2_1 sg13g2_nor2b_1 sg13g2_or3_2 sg13g2_or2_1 sg13g2_antennanp sg13g2_nor2_2 sg13g2_nand3b_1 sg13g2_dlygate4sd2_1 sg13g2_or4_2 sg13g2_mux2_2 sg13g2_or4_1 sg13g2_buf_16 sg13g2_inv_2 sg13g2_nand2_2 sg13g2_inv_4 sg13g2_nor3_2 sg13g2_dlygate4sd3_1 sg13g2_and2_2 sg13g2_nand2b_2 sg13g2_and3_2 sg13g2_a21o_2 sg13g2_nor2b_2
 
 Final result: Circuits match uniquely.
 .

@@ -86,7 +86,7 @@ async def setup(dut):
         getattr(dut, s).value = 0
     await ClockCycles(dut.clk_i, 3)
     dut.rst_ni.value = 1
-    await ClockCycles(dut.clk_i, 2)
+    await ClockCycles(dut.clk_i, 5)               # reset synchronizer
     return Bus(dut)
 
 

@@ -15,6 +15,17 @@ module dw_frontend_top(
   output irq_o,
   output frame_o,
   output mic_clk_en_o,
-  output[7:0] dbg_o
+  output[7:0] dbg_o,
+  output[127:0] feat_o,
+  output feat_valid_o,
+  output gru_en_o,
+  input wake_i,
+  output wake_pend_o,
+  input gru_busy_i,
+  output ext_wr_o,
+  output ext_rd_o,
+  output[15:0] ext_addr_o,
+  output[31:0] ext_wdata_o,
+  input[31:0] ext_rdata_i
 );
 endmodule

@@ -47,7 +47,7 @@ module dw_spi (
   wire sck_re = active && (sck_s[2:1] == 2'b01);
   wire sck_fe = active && (sck_s[2:1] == 2'b10);
 
-  logic [15:0] cnt_q;       // rising edges seen in this transaction (saturates)
+  logic [15:0] cnt_q;       // rising edges seen in this transaction, wraps 120 -> 88 in the data phase
   logic [7:0]  cmd_q;
   logic [30:0] sh_in_q;
   logic [31:0] sh_out_q;
@@ -81,7 +81,9 @@ module dw_spi (
       end else begin
         if (sck_re) begin
           sh_in_q <= {sh_in_q[29:0], mosi_s[1]};
-          if (cnt_q != 16'hFFFF) cnt_q <= cnt_n;
+          // 120 and 88 are both 24 mod 32 and past the header, so word boundaries stay where they
+          // are and bursts of any length work (a saturating counter lost the word after bit 65535)
+          cnt_q <= (cnt_n == 16'd120) ? 16'd88 : cnt_n;
           if (cnt_n == 16'd8) begin
             cmd_q <= {sh_in_q[6:0], mosi_s[1]};
           end

@@ -10,14 +10,17 @@ Drives only the bondpads, the way the PYNQ-Z2 test board will:
   output_PAD[0] mic_clk   output_PAD[1] spi_miso   output_PAD[2] wake
   output_PAD[3] irq       output_PAD[4] frame      output_PAD[12:5] dbg[7:0]
 
-The bit-exact feature checks live in the macro testbench
-(macros/dw_frontend/testbenches/cocotb). This one checks the pad ring, the core wiring and the
-microphone clock gate.
+The bit-exact feature checks live in the macro testbenches (macros/*/testbenches/cocotb). This one
+checks the pad ring, the core wiring and the microphone clock gate, and in RTL runs a keyword from
+audio to the wake pin (test_wake_from_audio, about 3.5 M clock cycles).
 """
 
 import os
 import random
+import sys
 from pathlib import Path
+
+import numpy as np
 
 import cocotb
 from cocotb.clock import Clock
@@ -41,6 +44,10 @@ IN_PDM, IN_TEST, IN_SCK, IN_CS, IN_MOSI = range(5)
 OUT_MIC_CLK, OUT_MISO, OUT_WAKE, OUT_IRQ, OUT_FRAME = range(5)
 
 REG_ID, REG_CTRL, REG_STATUS, REG_IRQ, REG_FEAT = 0x0000, 0x0001, 0x0002, 0x0003, 0x0040
+REG_DELTA_TH, REG_OFFSET, REG_RESULT = 0x0005, 0x0030, 0x0056
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT / "model"))
 
 
 class Pads:
@@ -187,10 +194,132 @@ async def test_frames_and_irq(dut):
     assert pads.out(OUT_WAKE) == 0
 
 
+
+@cocotb.test()
+async def test_gru_bus(dut):
+    """GRU registers and the three bus-visible SRAMs answer through the pads."""
+    pads, spi = await start_up(dut)
+    assert (await spi.read(REG_DELTA_TH))[0] == 3 | (12 << 8)
+    await spi.write(REG_DELTA_TH, [5 | (9 << 8)])
+    assert (await spi.read(REG_DELTA_TH))[0] == 5 | (9 << 8)
+    for a, x in ((0x1000, 0x12345678), (0x17FF, 0x9ABCDEF0), (0x1800, 0x0F0F0F0F), (0x2000, 0xCAFEF00D)):
+        await spi.write(a, [x])
+        got = await spi.read(a)
+        dut._log.info(f"{a:#06x}: wrote {x:#010x} read {got[0]:#010x}")
+        assert got[0] == x, hex(a)
+
+@cocotb.test(skip=gl)
+async def test_wake_from_audio(dut):
+    """Load the keyword model over SPI, play a keyword in quiet noise as PDM into the pad, and check
+    the trigger, the decision and the wake pin against the bit-exact model run on the features the
+    chip reports. RTL only: at gate level this would take hours in Icarus."""
+    from dwmodel.gru_int import IntGru, decide
+    from dwmodel.pdm import pcm_to_pdm
+    from dwmodel.weights_image import pack_image
+
+    v = np.load(ROOT / "macros/dw_gru/testbenches/vectors/gru_trained.npz")
+    m = IntGru(v["w_ih"], v["w_hh"], v["b_ih"], v["b_hh"], v["w_fc"], v["b_fc"], v["offset"],
+               int(v["tx"]), int(v["th"]))
+    w = np.load(ROOT / "testbenches/vectors/wake_stream.npz")
+    bits = pcm_to_pdm(w["pcm"] / 32768.0, level=0.5)
+    pads, spi = await start_up(dut)
+
+    idle = [True]
+
+    async def pdm():
+        k = 0
+        while idle[0]:                               # alternating bits: mid-scale silence
+            await FallingEdge(dut.clk_PAD)
+            pads.set(IN_PDM, k & 1)
+            k += 1
+        for b in bits:
+            await FallingEdge(dut.clk_PAD)
+            pads.set(IN_PDM, int(b))
+        idle[0] = True
+        while True:
+            await FallingEdge(dut.clk_PAD)
+            pads.set(IN_PDM, k & 1)
+            k += 1
+
+    cocotb.start_soon(pdm())
+
+    ab, c = pack_image(m)
+    await spi.write(0x1000, [int(x) for x in ab[:2048]])
+    await spi.write(0x1800, [int(x) for x in ab[2048:]])
+    await spi.write(0x2000, [int(x) for x in c])
+    off = np.asarray(m.offset, dtype=np.int64)
+    await spi.write(REG_OFFSET, [sum(int(off[4 * i + k]) << (8 * k) for k in range(4)) for i in range(4)])
+    await spi.write(REG_DELTA_TH, [m.tx | (m.th << 8)])
+    for a, x in ((0x1000, ab[0]), (0x1FFF, ab[4095]), (0x2000 + 192, c[192])):
+        assert (await spi.read(a))[0] == int(x), hex(a)
+    await spi.write(REG_IRQ, [0x2])                  # wake interrupt only
+
+    async def next_frame():
+        for _ in range(FRAME + 64):
+            await RisingEdge(dut.clk_PAD)
+            await ReadOnly()
+            if pads.out(OUT_FRAME):
+                await FallingEdge(dut.clk_PAD)
+                return
+        assert False, "no frame pulse"
+
+    idle[0] = False                                  # start the audio
+    await next_frame()
+    await next_frame()                               # this frame is all audio
+    await spi.write(REG_CTRL, [0x3])                 # front end and GRU on, between two frames
+    feats, wake_frame = [], None
+    n_frames = len(bits) // FRAME - 3
+    for f in range(n_frames):
+        await next_frame()
+        words = await spi.read(REG_FEAT, 4)
+        feats.append([(words[ch // 4] >> (8 * (ch % 4))) & 0xFF for ch in range(16)])
+        if wake_frame is None and pads.out(OUT_WAKE):
+            wake_frame = f
+    for _ in range(3 * FRAME):                       # let the last decision finish
+        await RisingEdge(dut.clk_PAD)
+        if wake_frame is None and pads.out(OUT_WAKE):
+            wake_frame = n_frames
+    feats = np.array(feats, dtype=np.uint8)
+
+    # the reference: dw_gru_top window rules at reset values, on the reported features
+    cnt, floor, trig = 0, None, None
+    for f, x in enumerate(feats):
+        e = int(np.sum(x.astype(np.int64) - off))
+        floor = e + 4 if floor is None else (e if e < floor else floor + 4)
+        cnt = cnt + 1 if e - floor > 200 else 0
+        if cnt >= 2:
+            trig = f
+            break
+    assert trig is not None, "the model does not trigger on the reported features"
+    s = trig - min(6, trig)
+    assert s + 62 <= len(feats), "stream too short for the window"
+    st = m.init_state(1)
+    for x in feats[s:s + 62]:
+        m.step(st, m.x_from_features(x[None]))
+    best, margin = decide(m.logits(st["h"])[0])
+    res = (await spi.read(REG_RESULT))[0]
+    dut._log.info(f"trigger at frame {trig}, model best {best} margin {margin}, chip RESULT {res:#010x}, "
+                  f"wake pin high from frame {wake_frame}, label {int(w['label'])}")
+    assert (res & 0xF, res >> 16) == (best, margin)
+    assert best == int(w["label"])
+    # the decision follows the last window frame by one GRU step (about 4400 cycles)
+    assert wake_frame is not None and s + 61 <= wake_frame <= s + 63, (s, wake_frame)
+    assert pads.out(OUT_IRQ) == 1
+    assert ((await spi.read(REG_STATUS))[0] >> 17) & 0x3 == 0b01      # wake pending, GRU not busy
+    await spi.write(REG_IRQ, [0x2 | (0x2 << 16)])
+    await ClockCycles(dut.clk_PAD, 2)
+    assert pads.out(OUT_WAKE) == 0
+
+
+
 def deltawake_top_runner():
     proj_path = Path(__file__).resolve().parent
     root_path = proj_path.parent.parent
     fe = root_path / "macros/dw_frontend"
+    gru = root_path / "macros/dw_gru"
+    sram = pdk_root / pdk / "libs.ref/sg13g2_sram/verilog"
+    srams = [sram / f"RM_IHPSG13_1P_{n}_c2_bm_bist.v" for n in ("2048x32", "256x32", "64x64")]
+    srams += [sram / "RM_IHPSG13_1P_core_behavioral_bm_bist.v"]
 
     sources  = []
     includes = [root_path / "rtl", fe / "rtl"]
@@ -204,6 +333,7 @@ def deltawake_top_runner():
         sources += [root_path / "rtl/deltawake_top.sv", root_path / "rtl/deltawake_core.sv"]
         sources += [fe / "rtl" / f for f in ("constants.sv", "dw_cic.sv", "dw_feat.sv", "dw_spi.sv",
                                              "dw_regs.sv", "dw_frontend_top.sv")]
+        sources += [gru / "rtl/dw_gru_core.sv", gru / "rtl/dw_gru_top.sv"] + srams
 
     sources += [
         root_path / "ip/sg13g2_ip__bondpad_70x70/final/vh/sg13g2_ip__bondpad_70x70.vh",
@@ -218,7 +348,7 @@ def deltawake_top_runner():
         build_args = ["--timing", "--trace", "--trace-fst", "--trace-structs"]
 
     runner = get_runner(sim)
-    runner.build(sources=sources, hdl_toplevel=hdl_toplevel, defines={}, always=True,
+    runner.build(sources=sources, hdl_toplevel=hdl_toplevel, defines={"FUNCTIONAL": 1}, always=True,
                  includes=includes, build_args=build_args, waves=True, timescale=("1ns", "1ps"))
     runner.test(hdl_toplevel=hdl_toplevel, test_module="deltawake_top_tb", waves=True)
 

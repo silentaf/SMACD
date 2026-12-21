@@ -79,6 +79,9 @@ async def setup(dut, test_mode=0):
     dut.rst_ni.value = 0
     dut.pdm_i.value = 0
     dut.test_mode_i.value = test_mode
+    dut.wake_i.value = 0
+    dut.gru_busy_i.value = 0
+    dut.ext_rdata_i.value = 0
     spi = Spi(dut)
     await ClockCycles(dut.clk_i, 4)
     dut.rst_ni.value = 1
@@ -88,6 +91,70 @@ async def setup(dut, test_mode=0):
 
 def unpack_feats(words):
     return [(words[c // 4] >> (8 * (c % 4))) & 0xFF for c in range(16)]
+
+
+def ext_value(addr):
+    return (0xA5000000 | (addr * 0x10001)) & 0xFFFFFFFF
+
+
+@cocotb.test()
+async def test_ext_bus(dut):
+    """Classifier addresses go out on ext_*, read data comes back the next cycle, wake and busy."""
+    spi = await setup(dut)
+    writes, reads = [], []
+
+    async def ext_slave():
+        """Like the SRAM macros: a read seen at one edge drives data right after the next edge,
+        which stays until the next read. 0xDEADBEEF before the first read shows any leak."""
+        dut.ext_rdata_i.value = 0xDEADBEEF
+        pending = None
+        while True:
+            await RisingEdge(dut.clk_i)
+            if pending is not None:
+                dut.ext_rdata_i.value = ext_value(pending)
+                pending = None
+            await ReadOnly()
+            a = int(dut.ext_addr_o.value)
+            if int(dut.ext_wr_o.value):
+                writes.append((a, int(dut.ext_wdata_o.value)))
+            if int(dut.ext_rd_o.value):
+                reads.append(a)
+                pending = a
+
+    cocotb.start_soon(ext_slave())
+
+    await spi.write(0x0005, [0x0000_0C03])
+    await spi.write(0x1FFE, [0x1111_2222, 0x3333_4444])            # burst into SRAM B
+    assert writes == [(0x0005, 0x0C03), (0x1FFE, 0x1111_2222), (0x1FFF, 0x3333_4444)], writes
+    writes.clear()
+    burst = [(0x5A5A_0000 + i) & 0xFFFFFFFF for i in range(2100)]     # longer than 65536 bits
+    await spi.write(0x1000, burst)
+    assert writes == [(0x1000 + i, x) for i, x in enumerate(burst)], (len(writes), writes[-2:])
+    got = await spi.read(0x1000, 3)
+    assert got == [ext_value(a) for a in (0x1000, 0x1001, 0x1002)]
+    writes.clear()
+    await spi.write(0x0001, [0x0000_0003])                         # front end and GRU on
+    assert int(dut.gru_en_o.value) == 1
+    got = await spi.read(0x0055, 3)                                # SCORE[5], RESULT, DELTA_CNT
+    assert got == [ext_value(a) for a in (0x55, 0x56, 0x57)], [hex(x) for x in got]
+    assert (await spi.read(0x0000, 1))[0] == 0x44570001            # local, not forwarded
+    assert (await spi.read(0x2000, 1))[0] == ext_value(0x2000)
+    for a in (0x0003, 0x0007, 0x0008, 0x0010, 0x002F, 0x0040, 0x0043):
+        assert a not in [x for x, _ in writes] and a not in reads
+    await spi.write(0x0003, [0x2])                                 # enable the wake IRQ only
+    assert int(dut.irq_o.value) == 0
+    dut.gru_busy_i.value = 1
+    dut.wake_i.value = 1
+    await RisingEdge(dut.clk_i)
+    dut.wake_i.value = 0
+    await ClockCycles(dut.clk_i, 2)
+    assert int(dut.irq_o.value) == 1
+    assert int(dut.wake_pend_o.value) == 1
+    st = (await spi.read(0x0002, 1))[0]
+    assert (st >> 16) & 0x7 == 0b110 or (st >> 16) & 0x7 == 0b111, hex(st)   # busy, wake (+ frame)
+    await spi.write(0x0003, [0x2 | (0x2 << 16)])                   # clear wake
+    assert int(dut.irq_o.value) == 0
+    assert int(dut.wake_pend_o.value) == 0
 
 
 @cocotb.test()

@@ -113,6 +113,6 @@ SPDX-License-Identifier = "Apache-2.0"
 # Golden-model test vectors: trained weights and features computed from
 # Google Speech Commands v2 clips (CC-BY-4.0, Warden 2018)
 [[annotations]]
-path = "macros/*/testbenches/vectors/**"
+path = ["macros/*/testbenches/vectors/**", "testbenches/vectors/**"]
 SPDX-FileCopyrightText = ["2026 Aman Gupta", "2017 Google LLC"]
 SPDX-License-Identifier = "CC-BY-4.0"

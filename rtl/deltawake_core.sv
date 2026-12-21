@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Description: DeltaWake chip core. Connects the pad-ring signals to the hardened macros.
 //
-// Tier 0: the front end (PDM -> CIC -> 16-band filterbank -> log energy) and the SPI slave live
-// in the dw_frontend_top macro. The wake output is held low until the Tier 1 delta-GRU macro is
-// added.
+// dw_frontend_top (hard macro): PDM -> CIC -> 16-band filterbank -> log features, SPI slave and
+// registers. dw_gru_top (hard macro with four SRAMs): energy trigger, decision window and delta-GRU
+// keyword classifier, reached over the front end's register bus. The wake pin is the wake-pending
+// flag, set by a passing decision and cleared through the IRQ register.
 //
 // Pad mapping (see doc/pinout.md):
 //   input_in[0]   pdm_data     input_in[1] test_mode   input_in[2] spi_sck
@@ -43,8 +44,13 @@ module deltawake_core #(
     // ======================================================
     // Front end and SPI slave (hardened macro)
     // ======================================================
-    logic       spi_miso, fe_irq, frame, mic_clk_en;
-    logic [7:0] dbg;
+    logic         spi_miso, fe_irq, frame, mic_clk_en;
+    logic [7:0]   dbg;
+    logic [127:0] feat;
+    logic         feat_valid, gru_en, gru_wake, wake_pend, gru_busy;
+    logic         ext_wr, ext_rd;
+    logic [15:0]  ext_addr;
+    logic [31:0]  ext_wdata, ext_rdata;
 
     dw_frontend_top i_frontend (
         `ifdef USE_POWER_PINS
@@ -62,7 +68,40 @@ module deltawake_core #(
         .irq_o        (fe_irq),
         .frame_o      (frame),
         .mic_clk_en_o (mic_clk_en),
-        .dbg_o        (dbg)
+        .dbg_o        (dbg),
+        .feat_o       (feat),
+        .feat_valid_o (feat_valid),
+        .gru_en_o     (gru_en),
+        .wake_i       (gru_wake),
+        .wake_pend_o  (wake_pend),
+        .gru_busy_i   (gru_busy),
+        .ext_wr_o     (ext_wr),
+        .ext_rd_o     (ext_rd),
+        .ext_addr_o   (ext_addr),
+        .ext_wdata_o  (ext_wdata),
+        .ext_rdata_i  (ext_rdata)
+    );
+
+    // ======================================================
+    // Keyword classifier (hardened macro with SRAMs)
+    // ======================================================
+    dw_gru_top i_gru (
+        `ifdef USE_POWER_PINS
+        .VDD          (VDD),
+        .VSS          (VSS),
+        `endif
+        .clk_i        (clk),
+        .rst_ni       (rst_n),
+        .en_i         (gru_en),
+        .bus_wr_i     (ext_wr),
+        .bus_rd_i     (ext_rd),
+        .bus_addr_i   (ext_addr),
+        .bus_wdata_i  (ext_wdata),
+        .bus_rdata_o  (ext_rdata),
+        .feat_i       (feat),
+        .feat_valid_i (feat_valid),
+        .wake_o       (gru_wake),
+        .busy_o       (gru_busy)
     );
 
     // ======================================================
@@ -81,7 +120,7 @@ module deltawake_core #(
     // ======================================================
     assign output_out[0]    = mic_clk;
     assign output_out[1]    = spi_miso;
-    assign output_out[2]    = 1'b0;      // wake: driven by the Tier 1 delta-GRU
+    assign output_out[2]    = wake_pend;
     assign output_out[3]    = fe_irq;
     assign output_out[4]    = frame;
     assign output_out[12:5] = dbg;

@@ -20,7 +20,9 @@ module dw_frontend_top_tb;
   dw_frontend_top dut (
     .clk_i(clk), .rst_ni(rst_n), .pdm_i(pdm), .test_mode_i(1'b0),
     .spi_sck_i(1'b0), .spi_cs_ni(1'b1), .spi_mosi_i(1'b0), .spi_miso_o(miso),
-    .irq_o(irq), .frame_o(frame), .mic_clk_en_o(mic_clk_en), .dbg_o(dbg)
+    .irq_o(irq), .frame_o(frame), .mic_clk_en_o(mic_clk_en), .dbg_o(dbg),
+    .feat_o(), .feat_valid_o(), .gru_en_o(), .wake_i(1'b0), .wake_pend_o(), .gru_busy_i(1'b0),
+    .ext_wr_o(), .ext_rd_o(), .ext_addr_o(), .ext_wdata_o(), .ext_rdata_i(32'd0)
   );
 
   always #(CLK_PERIOD_NS / 2) clk = ~clk;

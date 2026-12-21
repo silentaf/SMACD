@@ -48,6 +48,15 @@ module dw_gru_top (
   output logic         busy_o          // a decision window is open
 );
 
+  // ---------------------------------------------------------------- reset synchronizer
+  // rst_ni asserts asynchronously and is released synchronously. Every flop below uses rst_n.
+  logic [1:0] rst_s;
+  always_ff @(posedge clk_i or negedge rst_ni) begin
+    if (!rst_ni) rst_s <= '0;
+    else         rst_s <= {rst_s[0], 1'b1};
+  end
+  wire rst_n = rst_s[1];
+
   // ---------------------------------------------------------------- registers
   logic [11:0]  wake_mask_q;
   logic [15:0]  wake_margin_q;
@@ -78,7 +87,7 @@ module dw_gru_top (
   /* verilator lint_on UNUSEDSIGNAL */
 
   dw_gru_core i_core (
-    .clk_i, .rst_ni,
+    .clk_i, .rst_ni (rst_n),
     .cmd_valid_i (cmd_valid), .cmd_i (cmd), .busy_o (core_busy), .done_o (core_done),
     .x_i (x_vec), .tx_i (tx_q), .th_i (th_q),
     .wm_re_o (wm_re), .wm_addr_o (wm_addr), .wm_rdata_i (wm_rdata),
@@ -129,8 +138,8 @@ module dw_gru_top (
   wire signed [16:0] above = vad_floor_q ? 17'(energy) - 17'(floor_new) : 17'(energy);
   wire vad_hit = (above > signed'(17'(vad_level_q)));
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
-    if (!rst_ni) begin
+  always_ff @(posedge clk_i or negedge rst_n) begin
+    if (!rst_n) begin
       floor_q    <= '0;
       floor_ok_q <= 1'b0;
     end else if (!en_i) begin
@@ -155,8 +164,8 @@ module dw_gru_top (
   /* verilator lint_on UNUSEDSIGNAL */
   assign pre_eff = (win_pre_q > filled_q) ? filled_q : win_pre_q;   // only frames really stored, at most 6
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
-    if (!rst_ni) begin
+  always_ff @(posedge clk_i or negedge rst_n) begin
+    if (!rst_n) begin
       cs_q      <= C_LISTEN;
       wr_ptr_q  <= '0;
       rd_ptr_q  <= '0;
@@ -294,8 +303,8 @@ module dw_gru_top (
       else              begin b_men = 1'b1; b_ren = 1'b1; end
     end
   end
-  always_ff @(posedge clk_i or negedge rst_ni) begin
-    if (!rst_ni)    wm_hi_q <= 1'b0;
+  always_ff @(posedge clk_i or negedge rst_n) begin
+    if (!rst_n)    wm_hi_q <= 1'b0;
     else if (wm_re) wm_hi_q <= wm_addr[11];
   end
   assign wm_rdata = wm_hi_q ? b_dout : a_dout;
@@ -337,8 +346,8 @@ module dw_gru_top (
   logic [1:0]  rsel_q;                                // 0 register, 1 A, 2 B, 3 C
   logic [31:0] reg_rdata_q;
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
-    if (!rst_ni) begin
+  always_ff @(posedge clk_i or negedge rst_n) begin
+    if (!rst_n) begin
       wake_mask_q   <= 12'h3FF;        // the 10 keywords, not silence and unknown
       wake_margin_q <= '0;
       tx_q          <= 8'd3;

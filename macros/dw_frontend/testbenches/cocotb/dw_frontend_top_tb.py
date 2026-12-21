@@ -79,6 +79,10 @@ async def setup(dut, test_mode=0):
     dut.rst_ni.value = 0
     dut.pdm_i.value = 0
     dut.test_mode_i.value = test_mode
+    # GRU side of the macro: idle classifier (no wake, not busy, external reads return 0)
+    dut.wake_i.value = 0
+    dut.gru_busy_i.value = 0
+    dut.ext_rdata_i.value = 0
     spi = Spi(dut)
     await ClockCycles(dut.clk_i, 4)
     dut.rst_ni.value = 1
